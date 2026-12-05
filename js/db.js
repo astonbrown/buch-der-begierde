@@ -11,6 +11,7 @@ const DB = (() => {
     let _client = null;
     let _connected = false;
     let _leserinId = null;
+    let _authUserId = null;
 
     function init() {
         try {
@@ -22,6 +23,25 @@ const DB = (() => {
             console.warn('[DB] Supabase-Laden fehlgeschlagen:', e);
         }
         return false;
+    }
+
+    /**
+     * Stellt eine anonyme Auth-Identität her — Voraussetzung für RLS
+     * (Policies prüfen auth.uid() = user_id). Gibt die User-ID zurück
+     * oder null, falls Anonymous Sign-In im Projekt deaktiviert ist.
+     */
+    async function _ensureAnonymousAuth() {
+        if (!_client || !_client.auth) return null;
+        try {
+            const { data } = await _client.auth.getSession();
+            if (data && data.session && data.session.user) return data.session.user.id;
+            const { data: credentials, error } = await _client.auth.signInAnonymously();
+            if (error) throw error;
+            return (credentials && credentials.user) ? credentials.user.id : null;
+        } catch (e) {
+            console.warn('[DB] Anonymous Sign-In nicht verfügbar:', e);
+            return null;
+        }
     }
 
     function isConnected() { return _connected; }
@@ -42,6 +62,18 @@ const DB = (() => {
         return id;
     }
 
+    /**
+     * Lädt genau eine Zeile aus `leserinnen` (maybeSingle: null statt Fehler bei 0 Zeilen).
+     */
+    async function _selectZeile(feld, wert) {
+        const { data, error } = await _client
+            .from('leserinnen')
+            .select('*')
+            .eq(feld, wert)
+            .maybeSingle();
+        return { data, error };
+    }
+
     async function initLeserin() {
         const cookieId = getOrCreateCookie();
 
@@ -52,27 +84,48 @@ const DB = (() => {
         }
 
         try {
-            const { data: vorhanden, error: suchFehler } = await _client
-                .from('leserinnen')
-                .select('*')
-                .eq('cookie_id', cookieId)
-                .single();
+            // Anonyme Identität bevorzugen (RLS); Cookie bleibt Fallback,
+            // solange die user_id-Spalte noch nicht existiert.
+            _authUserId = await _ensureAnonymousAuth();
 
-            if (!suchFehler && vorhanden) {
+            let vorhanden = null;
+            let schluesselFeld = 'cookie_id';
+            let schluesselWert = cookieId;
+
+            if (_authUserId) {
+                const { data, error } = await _selectZeile('user_id', _authUserId);
+                if (!error) {
+                    vorhanden = data;
+                    schluesselFeld = 'user_id';
+                    schluesselWert = _authUserId;
+                }
+                // error (z.B. Spalte fehlt, SQL noch nicht ausgeführt):
+                // stillschweigend auf Cookie-Identität zurückfallen.
+            }
+            if (!vorhanden) {
+                const { data, error } = await _selectZeile('cookie_id', cookieId);
+                if (error) throw error;
+                vorhanden = data;
+            }
+
+            if (vorhanden) {
                 await _client.from('leserinnen')
                     .update({ last_active: new Date().toISOString() })
-                    .eq('cookie_id', cookieId);
+                    .eq(schluesselFeld, schluesselWert);
                 _leserinId = vorhanden.id;
                 _connected = true;
                 setDbStatus(true);
                 return _leserinId;
             }
 
+            const zeileNeu = { cookie_id: cookieId };
+            if (_authUserId) zeileNeu.user_id = _authUserId;
+
             const { data: neu, error: insertFehler } = await _client
                 .from('leserinnen')
-                .insert({ cookie_id: cookieId })
+                .insert(zeileNeu)
                 .select()
-                .single();
+                .maybeSingle();
 
             if (!insertFehler && neu) {
                 _leserinId = neu.id;
