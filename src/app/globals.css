@@ -1,0 +1,495 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-cinzel);
+  --font-serif: var(--font-cormorant);
+  --font-display: var(--font-cinzel-decorative);
+  --font-script: var(--font-vibes);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* BOD Reference Palette */
+  --color-parchment: #D4B896;
+  --color-parchment-light: #E8DCC8;
+  --color-parchment-deep: #C4A574;
+  --color-parchment-edge: #A68B5B;
+  --color-ink: #2C2416;
+  --color-ink-mid: #3E3322;
+  --color-ink-light: #5D4E37;
+  --color-ink-subtle: #8B7355;
+  --color-wood: #6B563F;
+  --color-gold-accent: #B8860B;
+  --color-warm-glow: rgba(212, 175, 120, 0.15);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #D4B896;
+  --foreground: #2C2416;
+  --card: #E8DCC8;
+  --card-foreground: #2C2416;
+  --popover: #E8DCC8;
+  --popover-foreground: #2C2416;
+  --primary: #3E3322;
+  --primary-foreground: #E8DCC8;
+  --secondary: #C4A574;
+  --secondary-foreground: #2C2416;
+  --muted: #B8956A;
+  --muted-foreground: #5D4E37;
+  --accent: #8B7355;
+  --accent-foreground: #E8DCC8;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #8B7355;
+  --input: #C4A574;
+  --ring: #5D4E37;
+  --chart-1: #3E3322;
+  --chart-2: #5D4E37;
+  --chart-3: #8B7355;
+  --chart-4: #B8860B;
+  --chart-5: #C4A574;
+  --sidebar: #C4A574;
+  --sidebar-foreground: #2C2416;
+  --sidebar-primary: #3E3322;
+  --sidebar-primary-foreground: #E8DCC8;
+  --sidebar-accent: #D4B896;
+  --sidebar-accent-foreground: #2C2416;
+  --sidebar-border: #8B7355;
+  --sidebar-ring: #5D4E37;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-cormorant), 'Times New Roman', Georgia, serif;
+  }
+  ::selection {
+    background: rgba(139, 115, 85, 0.3);
+    color: #2C2416;
+  }
+}
+
+/* ======================================== */
+/* SVG NOISE FILTER (paper grain)            */
+/* ======================================== */
+/* This is applied via inline SVG in the page */
+
+/* ======================================== */
+/* PARCHMENT TEXTURE – LIGHT                */
+/* ======================================== */
+@layer components {
+  .parchment-bg {
+    background-color: #D4B896;
+    background-image:
+      radial-gradient(ellipse at 30% 20%, rgba(232, 220, 200, 0.6) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(196, 165, 116, 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at center, #D9C4A0 0%, #C4A574 70%, #A68B5B 100%);
+  }
+
+  /* ======================================== */
+  /* PAPER GRAIN OVERLAY                     */
+  /* ======================================== */
+  .paper-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.12;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* ======================================== */
+  /* VIGNETTE (warm edges)                    */
+  /* ======================================== */
+  .vignette-warm {
+    box-shadow: inset 0 0 200px rgba(44, 36, 22, 0.35);
+    pointer-events: none;
+  }
+
+  /* ======================================== */
+  /* EMBOSSED / ENGRAVED TITLE TEXT           */
+  /* ======================================== */
+  .embossed-title {
+    background: linear-gradient(180deg, #4A3F2E 0%, #2C2416 50%, #3E3322 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter:
+      drop-shadow(1px 1px 0px rgba(255, 245, 220, 0.3))
+      drop-shadow(-1px -1px 0px rgba(44, 36, 22, 0.15));
+  }
+
+  .embossed-title-large {
+    background: linear-gradient(180deg, #E8DCC8 0%, #8B7355 50%, #4A3728 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter:
+      drop-shadow(2px 2px 0px rgba(44, 31, 20, 0.6))
+      drop-shadow(-1px -1px 0px rgba(255, 250, 240, 0.25));
+  }
+
+  /* ======================================== */
+  /* ORNAMENTAL DIVIDER WITH DIAMOND          */
+  /* ======================================== */
+  .ornament-divider-diamond {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.25rem 0;
+  }
+  .ornament-divider-diamond::before,
+  .ornament-divider-diamond::after {
+    content: '';
+    flex: 1;
+    max-width: 120px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #5D4E37,
+      transparent
+    );
+  }
+  .ornament-divider-diamond span {
+    color: #5D4E37;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ======================================== */
+  /* DOUBLE-LINE RULE DIVIDER                 */
+  /* ======================================== */
+  .double-rule {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0.75rem 0;
+  }
+  .double-rule::before,
+  .double-rule::after {
+    content: '';
+    width: min(300px, 60%);
+    height: 1px;
+    background: #5D4E37;
+    opacity: 0.6;
+  }
+
+  /* ======================================== */
+  /* VICTORIAN CORNER ORNAMENTS               */
+  /* ======================================== */
+  .victorian-frame {
+    position: relative;
+  }
+  .victorian-frame .corner-ornament {
+    position: absolute;
+    width: clamp(80px, 15vw, 200px);
+    height: clamp(100px, 18vw, 260px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .victorian-frame .corner-ornament svg {
+    width: 100%;
+    height: 100%;
+  }
+  .victorian-frame .corner-tl { top: 12px; left: 12px; }
+  .victorian-frame .corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+  .victorian-frame .corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+  .victorian-frame .corner-br { bottom: 12px; right: 12px; transform: scale(-1); }
+
+  /* ======================================== */
+  /* INNER DOUBLE-LINE BORDER                */
+  /* ======================================== */
+  .inner-border {
+    position: relative;
+  }
+  .inner-border::before {
+    content: '';
+    position: absolute;
+    inset: 24px;
+    border: 1px solid rgba(93, 78, 55, 0.25);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .inner-border::after {
+    content: '';
+    position: absolute;
+    inset: 28px;
+    border: 1px solid rgba(93, 78, 55, 0.12);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* ======================================== */
+  /* GOLDEN SEAL BUTTON (light version)       */
+  /* ======================================== */
+  .seal-button-light {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2.5rem;
+    border: 2px solid #5D4E37;
+    border-radius: 4px;
+    min-width: 200px;
+    background: linear-gradient(180deg, rgba(232, 220, 200, 0.6) 0%, rgba(196, 165, 116, 0.4) 100%);
+    color: #3E3322;
+    font-family: var(--font-cinzel), serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.6s ease;
+    box-shadow:
+      0 2px 8px rgba(44, 36, 22, 0.2),
+      inset 0 1px 0 rgba(255, 245, 220, 0.4);
+    overflow: hidden;
+  }
+  .seal-button-light::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(93, 78, 55, 0.2);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .seal-button-light:hover {
+    background: linear-gradient(180deg, rgba(232, 220, 200, 0.8) 0%, rgba(196, 165, 116, 0.6) 100%);
+    box-shadow:
+      0 4px 16px rgba(44, 36, 22, 0.3),
+      inset 0 1px 0 rgba(255, 245, 220, 0.5);
+    transform: translateY(-1px);
+  }
+
+  /* ======================================== */
+  /* CANDLE FLICKER EFFECT                   */
+  /* ======================================== */
+  .candle-glow {
+    animation: flicker 4s ease-in-out infinite alternate;
+  }
+  @keyframes flicker {
+    0% { opacity: 0.85; filter: brightness(1); }
+    25% { opacity: 0.9; filter: brightness(1.03); }
+    50% { opacity: 0.82; filter: brightness(0.97); }
+    75% { opacity: 0.88; filter: brightness(1.01); }
+    100% { opacity: 0.84; filter: brightness(0.99); }
+  }
+
+  /* ======================================== */
+  /* FLOATING DUST PARTICLES                  */
+  /* ======================================== */
+  .dust-particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(139, 115, 85, 0.5);
+    border-radius: 50%;
+    animation: float-dust linear infinite;
+    pointer-events: none;
+  }
+  @keyframes float-dust {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+  }
+
+  /* ======================================== */
+  /* PAGE CURL                               */
+  /* ======================================== */
+  .page-curl::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(
+      225deg,
+      transparent 45%,
+      rgba(139, 115, 85, 0.1) 50%,
+      rgba(139, 115, 85, 0.2) 56%,
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+
+  /* ======================================== */
+  /* MOOD CARD (light parchment)             */
+  /* ======================================== */
+  .mood-card-light {
+    position: relative;
+    padding: 2rem;
+    border: 1px solid rgba(93, 78, 55, 0.25);
+    border-radius: 2px;
+    background: rgba(232, 220, 200, 0.5);
+    backdrop-filter: blur(2px);
+    cursor: default;
+    transition: all 0.8s ease;
+    overflow: hidden;
+  }
+  .mood-card-light::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(93, 78, 55, 0.3), transparent);
+  }
+  .mood-card-light:hover {
+    border-color: rgba(93, 78, 55, 0.4);
+    background: rgba(232, 220, 200, 0.7);
+    box-shadow: 0 4px 20px rgba(44, 36, 22, 0.12);
+    transform: translateY(-2px);
+  }
+
+  /* ======================================== */
+  /* MOOD TAG BUTTONS (light)                */
+  /* ======================================== */
+  .mood-tag-light {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid rgba(93, 78, 55, 0.2);
+    border-radius: 2px;
+    font-family: var(--font-cormorant), serif;
+    font-size: 0.85rem;
+    color: #5D4E37;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    letter-spacing: 0.05em;
+  }
+  .mood-tag-light:hover,
+  .mood-tag-light.active {
+    border-color: #3E3322;
+    color: #2C2416;
+    background: rgba(139, 115, 85, 0.15);
+  }
+
+  /* ======================================== */
+  /* CHAPTER NUMBER WATERMARK                */
+  /* ======================================== */
+  .chapter-num-light {
+    font-family: var(--font-cinzel), serif;
+    font-size: 8rem;
+    font-weight: 300;
+    color: rgba(139, 115, 85, 0.08);
+    line-height: 1;
+    position: absolute;
+    top: -1rem;
+    left: -0.5rem;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ======================================== */
+  /* NAVIGATION DOTS (light)                 */
+  /* ======================================== */
+  .nav-dot-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(93, 78, 55, 0.4);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.5s ease;
+  }
+  .nav-dot-light.active {
+    background: rgba(62, 51, 34, 0.6);
+    box-shadow: 0 0 6px rgba(62, 51, 34, 0.2);
+  }
+  .nav-dot-light:hover {
+    border-color: rgba(62, 51, 34, 0.7);
+  }
+
+  /* ======================================== */
+  /* SCROLL UTILITY                          */
+  /* ======================================== */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ======================================== */
+  /* GOLD FRAME (light version)              */
+  /* ======================================== */
+  .gold-frame-light {
+    border: 1px solid rgba(93, 78, 55, 0.3);
+    position: relative;
+    background: rgba(232, 220, 200, 0.4);
+  }
+  .gold-frame-light::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(93, 78, 55, 0.1);
+    pointer-events: none;
+  }
+}
+
+/* ======================================== */
+/* RESPONSIVE                               */
+/* ======================================== */
+@media (max-width: 768px) {
+  .chapter-num-light { font-size: 5rem; }
+  .victorian-frame .corner-ornament {
+    width: 70px;
+    height: 90px;
+  }
+  .inner-border::before { inset: 16px; }
+  .inner-border::after { inset: 19px; }
+}
+
+@media (max-width: 480px) {
+  .chapter-num-light { font-size: 4rem; }
+  .victorian-frame .corner-ornament {
+    width: 50px;
+    height: 65px;
+  }
+  .inner-border::before { inset: 12px; }
+  .inner-border::after { inset: 14px; }
+}
