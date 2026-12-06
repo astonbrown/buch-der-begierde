@@ -1131,7 +1131,16 @@ function saveNote() {
   const n = document.createElement('div');
   n.className = 'note';
   const fragText = activeFragments.size > 0 ? ' — Resonanz: ' + [...activeFragments].join(', ') : '';
-  n.innerHTML = '„' + txt.substring(0, 90) + (txt.length > 90 ? '...' : '') + '"<span style="color:var(--accent-gold-dim);font-size:0.65rem;">' + fragText + '</span>';
+  // XSS-Schutz: Benutzereingabe niemals per innerHTML einfügen —
+  // Text sicher über textContent, Struktur über DOM-API aufbauen.
+  n.appendChild(document.createTextNode('„' + txt.substring(0, 90) + (txt.length > 90 ? '...' : '') + '"'));
+  if (fragText) {
+    const fragEl = document.createElement('span');
+    fragEl.style.color = 'var(--accent-gold-dim)';
+    fragEl.style.fontSize = '0.65rem';
+    fragEl.textContent = fragText;
+    n.appendChild(fragEl);
+  }
   n.style.opacity = '0';
   nl.insertBefore(n, nl.firstChild);
   setTimeout(() => { n.style.transition = 'opacity 0.5s'; n.style.opacity = '1'; }, 50);
