@@ -259,17 +259,39 @@ const MemoryEngine = (() => {
      * @param {object} data - Daten von serialize()
      */
     function deserialize(data) {
-        if (data.nodes) {
+        if (!data || typeof data !== 'object') return;
+        if (Array.isArray(data.nodes)) {
             data.nodes.forEach(n => {
+                if (!n || typeof n !== 'object') return;
+                // Normalisierung manipulierter/korrupter DB-Werte:
+                // Renderer greifen auf type.toUpperCase(), weight.toFixed()
+                // und created.toLocaleString() zu — die Felder dürfen
+                // nicht undefined/NaN/falsch-typisiert sein.
+                // Own-Property-Check wie in fragments.js restore: verhindert,
+                // dass Object-Prototype-Keys ("constructor", "toString")
+                // als Profil durchgehen.
+                const profile = Object.prototype.hasOwnProperty.call(NODE_TYPES, n.type)
+                    ? NODE_TYPES[n.type]
+                    : NODE_TYPES.SENSORY;
+                const weight = Number.isFinite(n.weight)
+                    ? Math.max(0, Math.min(1, n.weight))
+                    : profile.baseWeight;
                 _nodes.push({
                     ...n,
-                    decay: (NODE_TYPES[n.type] || NODE_TYPES.SENSORY).decay,
+                    name: (typeof n.name === 'string' && n.name) ? n.name : 'Unbenannt',
+                    type: profile.key,
+                    weight: weight,
+                    state: _calcState(weight),
+                    created: Number.isFinite(n.created) ? n.created : Date.now(),
+                    lastAccessed: Number.isFinite(n.lastAccessed) ? n.lastAccessed : Date.now(),
+                    accessCount: Number.isFinite(n.accessCount) ? n.accessCount : 0,
+                    decay: profile.decay,
                     maxWeight: 1.0
                 });
             });
         }
-        if (data.connections) {
-            _connections = data.connections;
+        if (Array.isArray(data.connections)) {
+            _connections = data.connections.filter(c => c && typeof c === 'object');
         }
         _emit('memory:restored', _nodes);
     }

@@ -34,3 +34,27 @@ git commit -m "fix: Phase-1 Security & Performance (XSS, Supabase CDN, Version 0
 - Design-System vereinheitlichen (index.html → variables.css)
 - Inline-CSS aus index.html auslagern
 - Supabase-Anon-Key in Umgebungsvariable auslagern
+
+## Datenpfad-Entscheidung: Offline-Lesezeichen (2026-12-12)
+
+`js/app-lesen.js` spiegelt den Lesefortschritt zusätzlich in
+`localStorage` (Schlüssel `bdb_progress`), damit das Akt-V-Versprechen
+„Das Buch merkt sich, wo sie stand" auch ohne DB-Verbindung gilt.
+
+**Der lokale Mirror enthält bewusst NUR Lesezeichen-Felder:**
+`{ fragmente (Enum der 7 Fragment-Typen), aktuelle_seite (Zahl), gespeichert_am (Epoch-ms) }`.
+
+- **Kein `memory_state` lokal:** Gedächtnisknoten können benutzergenerierte
+  Namen tragen (z.B. `io.js` schneidet 35 Zeichen der Leserin-Eingabe als
+  EMOTIONAL-Knotenname). Diese Inhalte liegen ausschließlich im RLS-
+  geschützten Supabase-Backend — nie unverschlüssert im localStorage.
+  Konsequenz (gewollt): Nach einer reinen Offline-Session startet das
+  Gedächtnis leer und füllt sich über die wiederhergestellten Fragmente neu.
+- **Reconciliation:** Beim Laden gewinnt die neuere Quelle
+  (`gespeichert_am` Mirror vs. `last_active` DB-Zeile) — offline gelesener
+  Fortschritt wird nicht von einer älteren DB-Zeile überschrieben.
+- **Löschverhalten:** Der Mirror wird bei jedem Speichern überschrieben
+  (bounded: max. 7 Enum-Werte + Zahl + Zeitstempel). Ein Gedächtnis-Reset
+  im Archiv löscht den Lesezeichen-Mirror bewusst NICHT — Gedächtnis und
+  Leseposition sind getrennte Konzepte; ein Reset soll das Buch nicht
+  auf Seite 47 zurückspulen.

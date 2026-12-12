@@ -186,7 +186,11 @@ const FragmentSelector = (() => {
     function restore(types) {
         if (!Array.isArray(types)) return;
         types.forEach(type => {
-            if (FRAGMENT_DEFINITIONS[type] && !_selected.has(type)) {
+            // Limit auch beim Restore einhalten (manipulierte DB-Werte)
+            if (_selected.size >= CONFIG.MAX_FRAGMENTS) return;
+            // hasOwnProperty statt Truthy-Lookup: verhindert, dass
+            // Object-Prototype-Keys ("constructor", "toString") durchkommen
+            if (Object.prototype.hasOwnProperty.call(FRAGMENT_DEFINITIONS, type) && !_selected.has(type)) {
                 _selected.add(type);
                 const tag = _tagElements.find(t => t.dataset.type === type);
                 if (tag) tag.classList.add('selected');
