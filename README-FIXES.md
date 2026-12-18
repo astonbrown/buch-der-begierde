@@ -33,7 +33,7 @@ git commit -m "fix: Phase-1 Security & Performance (XSS, Supabase CDN, Version 0
 - SRI-Integrity-Hashes für CDN
 - Design-System vereinheitlichen (index.html → variables.css)
 - Inline-CSS aus index.html auslagern
-- Supabase-Anon-Key in Umgebungsvariable auslagern
+- Supabase-Anon-Key in Umgebungsvariable auslagern — **bewusste Entscheidung (2026-12-12):** Der Anon-Key ist per Supabase-Design öffentlich (Client-seitige Website ohne Build); Zugriffsschutz erfolgt ausschließlich über RLS-Policies (`supabase/rls-leserinnen.sql`). Ein "Auslagern" in eine nicht ausgelieferte Umgebungsvariable wäre nur dann sinnvoll, wenn ein Build-Schritt eingeführt würde — das widerspricht der Architektur (kein Build). `.env` bleibt ungetrackt.
 
 ## Datenpfad-Entscheidung: Offline-Lesezeichen (2026-12-12)
 

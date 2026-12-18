@@ -29,7 +29,7 @@ buch-der-begierde/
 ├── archiv.html             # Memory-Archiv & Graph-Visualisierung
 ├── analyse.html            # Geräte-Diagnostik
 │
-├── js/                      # JavaScript-Module (19 Dateien)
+├── js/                      # JavaScript-Module (18 Dateien)
 │   ├── Core-Module:
 │   │   ├── db.js            # Supabase Datenbank-Wrapper (Graceful Degradation)
 │   │   ├── memory.js        # Gedächtnis-Engine (4 Knoten-Typen)
@@ -49,28 +49,40 @@ buch-der-begierde/
 │   │   ├── navigation.js    # Navigation & DB-Status
 │   │   └── toast.js         # Toast-Meldungen
 │   │
-│   ├── Entry-Points (6):
-│   │   ├── app-landing.js   # index.html
+│   ├── Entry-Points (5):
 │   │   ├── app-lesen.js     # lesen.html (Orchestrierung)
 │   │   ├── app-hoeren.js    # hoeren.html
 │   │   ├── app-schreiben.js # schreiben.html
 │   │   ├── app-archiv.js    # archiv.html
 │   │   └── app-analyse.js   # analyse.html
+│   │   (index.html nutzt Inline-Script, keinen eigenen Entry-Point)
 │   │
 │   └── data/story-data.js   # Story mit Branching-Graph
 │
-├── css/                      # Modular CSS (8 Dateien, ~1300 LOC)
+├── css/                      # Modular CSS (9 Dateien)
 │   ├── variables.css        # CSS-Variablen (Farben, Fonts, Größen)
 │   ├── base.css             # Reset, Typographie, Globale Stile
 │   ├── atmosphere.css       # Hintergrund, Particle-Effekte
 │   ├── animations.css       # @keyframes, Übergänge
 │   ├── components.css       # Panel, Button, Fragment-Tag, Card
 │   ├── layout.css           # Header, Navigation, Grid-Layout
-│   ├── index.css            # Landing Page Spezifika
-│   └── lesen.css            # Reading Page Grid
+│   ├── lesen.css            # Reading Page Grid
+│   ├── analyse.css          # Diagnose-Seite Spezifika
+│   └── fonts.css            # Selbst gehostete Web Fonts (@font-face)
+│
+├── fonts/                    # Web Fonts (woff2, latin + latin-ext) + OFL-Lizenzen
 │
 ├── data/
-│   └── story-data.js        # 312-Seiten Story mit Fragment-Branching
+│   └── story-data.js        # 7 Seiten-Story (47–60) mit Fragment-Branching
+│
+├── supabase/
+│   └── rls-leserinnen.sql   # RLS-Policies für die leserinnen-Tabelle
+│
+├── tests/                    # Runtime-/Konfigurations-Tests (Shell + Node)
+├── scripts/                  # Hilfsskripte (abschlussbericht.py)
+├── Caddyfile                # Lokaler Webserver (localhost:81 → :3000)
+├── LICENSE                   # MIT (Code)
+├── worklog.md               # Arbeitslog (früherer Next.js-Prototyp)
 │
 ├── .git/                    # Git-Repository
 └── README.md                # Diese Datei
@@ -105,7 +117,7 @@ http-server
 
 | Seite | Beschreibung | Entry-Point |
 |-------|-------------|-------------|
-| **index.html** | Landing Page mit 3D-Buchdeckel | app-landing.js |
+| **index.html** | Landing Page mit 3D-Buchdeckel | Inline-Script (kein separates Modul) |
 | **lesen.html** | Hauptleseschnittstelle (8 Panels) | app-lesen.js |
 | **hoeren.html** | Text-to-Speech mit Sprechparametern | app-hoeren.js |
 | **schreiben.html** | Schreiben mit Fragment-Vorschlägen | app-schreiben.js |
@@ -152,7 +164,7 @@ http-server
 #### **story.js** — Story Engine
 - Fragment-bedingte Seiten-Navigation (Branching)
 - Text-Generierung mit dynamischen Varianten
-- 312-seitige Geschichte mit Annotations
+- 7 Seiten-Story (47–60) mit Annotations
 
 #### **echo.js** — Canvas-Resonanz-Visualisierung
 Trackt Interaktionen:
@@ -201,7 +213,7 @@ Atem (episodic)
 - hoeren.js: HTML-Stripping mit Regex könnte Edge-Cases fehlschlag
 
 ### 🔵 LOW Priority
-- Keine localStorage-Fallback, wenn Supabase offline wird
+- ~~Keine localStorage-Fallback, wenn Supabase offline wird~~ → erledigt (Offline-Lesezeichen `bdb_progress`, siehe README-FIXES.md)
 - Keine globale Error-Boundary für uncaught Exceptions
 
 ---
@@ -264,19 +276,19 @@ git push origin main
 
 ## 📝 Story-Struktur
 
-[data/story-data.js](data/story-data.js) — 312 Seiten mit Fragment-Branching
+[data/story-data.js](data/story-data.js) — 7 Seiten (47, 48, 49, 52, 53, 54, 60) mit Fragment-Branching
 
 ```javascript
 {
-    id: "page-47",
+    id: 'page_47',
     number: 47,
     text: (fragments) => {
         if (fragments.has('samt')) return "Samtgewebe...";
         return "Baumwolle...";
     },
     branches: [
-        { pageId: "page-48", conditions: ["licht", "wärme"] },
-        { pageId: "page-50", conditions: [] } // Fallback
+        { pageId: 'page_48', conditions: [], label: '48' },
+        { pageId: 'page_49', conditions: ['atem'], label: '49' }
     ]
 }
 ```
@@ -287,16 +299,18 @@ git push origin main
 
 ### Farben (css/variables.css)
 ```css
---accent: rgb(196, 70, 58);       /* Rot */
---gold: rgb(184, 148, 62);        /* Gold */
---bg-deep: rgb(6, 4, 3);          /* Schwarz */
---fg: rgb(220, 210, 195);         /* Beige */
+--accent: #7a1f1f;    /* Rot */
+--gold: #c9a44c;       /* Gold */
+--bg-deep: #0f0a05;    /* Schwarz */
+--fg: #e8d9b5;          /* Beige */
 ```
 
-### Typographie
+### Typographie (selbst gehostet, siehe fonts/)
 - **Serif:** Cormorant Garamond (Text)
+- **Display:** Cinzel (Überschriften)
+- **Script:** Imperial Script (Landing Page)
 - **Mono:** JetBrains Mono (Code, Labels)
-- **Icons:** Font Awesome 6.5.1
+- **Icons:** Font Awesome 6.5.1 (CDN, mit SRI)
 
 ---
 
@@ -316,7 +330,7 @@ Texte/Story: © 2026 [Autor] — Alle Rechte vorbehalten
 
 ---
 
-**Version:** 0.5.2  
-**Letzte Aktualisierung:** 2026-06-26  
+**Version:** 0.6.0  
+**Letzte Aktualisierung:** 2026-12-12  
 **Status:** Aktive Entwicklung 🚀
 
