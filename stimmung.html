@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stimmung — Buch der Begierde</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/stimmung.css">
+</head>
+<body>
+
+<header>
+  <div class="logo-group">
+    <a href="index.html" class="logo-icon"><span>B</span></a>
+    <div class="logo-text">
+      <strong>Buch der Begierde</strong>
+      <span>Ein interaktives Leseerlebnis</span>
+    </div>
+  </div>
+  <nav>
+    <a href="stimmung.html" class="active" id="navStimmung">Stimmung</a>
+    <a href="lesen.html" id="navLesen">Lesen</a>
+    <a href="hoeren.html" id="navHoeren">Hören</a>
+    <a href="schreiben.html" id="navSchreiben">Schreiben</a>
+    <a href="archiv.html" id="navArchiv">Archiv</a>
+  </nav>
+  <div class="nav-status">
+    <span class="status-dot"></span>
+    <span class="status-text">Bereit</span>
+  </div>
+  <div class="db-status">
+    <span class="db-dot" id="dbDot"></span>
+    <span class="db-label" id="dbLabel">OFFLINE</span>
+  </div>
+</header>
+
+<main class="mood-stage">
+  <!-- Das historische Buch in der Mitte (Master-Prompt §6.1) -->
+  <div class="mood-book" aria-hidden="true">
+    <div class="leaf left"></div>
+    <div class="leaf right"></div>
+    <div class="spine"></div>
+  </div>
+
+  <!-- Aufsteigende Begriffe (per app-stimmung.js gefüllt) -->
+  <div class="mood-word-field" id="moodWordField" role="group" aria-label="Stimmungsbegriffe wählen"></div>
+</main>
+
+<!-- Auswahl-Leiste (Master-Prompt §6.2: korrigierbare Auswahl) -->
+<div class="mood-bar" id="moodBar">
+  <span class="mood-counter" id="moodCounter"><strong>0</strong> / 3 Begriffe gewählt</span>
+  <span class="mood-hint">Worte steigen aus den Seiten — wähle, was deine Geschichte bestimmt</span>
+  <button class="btn btn-primary" id="btnMoodConfirm" type="button">Geschäft öffnen</button>
+</div>
+
+<div class="page-transition" id="pageTransition"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script type="module" src="js/orientation.js"></script>
+<script type="module" src="js/app-stimmung.js"></script>
+</body>
+</html>

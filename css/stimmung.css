@@ -1,0 +1,193 @@
+/* ===================================================================
+ * stimmung.css — Stimmungsseite (Master-Prompt §6)
+ *
+ * Gestaltung: historisches Buch in der Bildschirmmitte, aus dessen
+ * Seiten Begriffe wie aufsteigender Tintenstaub emporsteigen.
+ * Farbwirkung folgt den Stimmungskategorien (Gold / Rot / Violett).
+ * Bewegungen ausschließlich per transform/opacity (Performance).
+ * =================================================================== */
+
+:root {
+    /* Kategorie-Akzente werden von app-stimmung.js per data-attribut
+       auf <body> gesetzt: --mood-accent */
+    --mood-accent: var(--gold);
+}
+
+body[data-mood="wild"]   { --mood-accent: var(--accent); }
+body[data-mood="extrem"] { --mood-accent: #6b4a6e; }
+
+/* --- Bühne ---------------------------------------------------------------- */
+
+.mood-stage {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 1rem;
+}
+
+/* --- Das Buch in der Mitte -------------------------------------------------- */
+
+.mood-book {
+    position: relative;
+    width: min(52vw, 460px);
+    aspect-ratio: 3 / 2;
+    perspective: 1100px;
+    z-index: 1;
+}
+.mood-book .leaf {
+    position: absolute; top: 0; bottom: 0; width: 48%;
+    background: linear-gradient(105deg, #efe3c2, #dcc99a 70%, #c9b58f);
+    border: 1px solid var(--card-border);
+    box-shadow: inset 0 0 24px rgba(58, 42, 26, 0.35), 0 14px 44px rgba(0, 0, 0, 0.55);
+}
+.mood-book .leaf.left {
+    left: 1%; border-radius: 8px 2px 2px 8px;
+    transform: rotateY(16deg); transform-origin: right center;
+}
+.mood-book .leaf.right {
+    right: 1%; border-radius: 2px 8px 8px 2px;
+    transform: rotateY(-16deg); transform-origin: left center;
+}
+.mood-book .leaf::after {
+    content: ''; position: absolute; inset: 12% 10%;
+    background: repeating-linear-gradient(to bottom, transparent 0 10px, rgba(58, 42, 26, 0.22) 10px 11px);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.mood-book .spine {
+    position: absolute; left: 50%; top: -3%; bottom: -3%; width: 8px;
+    transform: translateX(-50%);
+    background: linear-gradient(to right, #2a1c10, #5a3d22, #2a1c10);
+    border-radius: 4px;
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+}
+/* sanfter „Atem“-Hub des Buches */
+.mood-book { animation: mood-book-breathe 7s ease-in-out infinite; }
+@keyframes mood-book-breathe {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+/* --- Aufsteigende Begriffe --------------------------------------------------- */
+
+.mood-word-field {
+    position: absolute; inset: 0;
+    z-index: 2;
+    pointer-events: none; /* Nur die Wörter sind klickbar, nicht das Feld */
+}
+.mood-word {
+    position: absolute;
+    left: var(--x, 50%);
+    bottom: -3rem;
+    pointer-events: auto;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--fg-muted);
+    font-family: var(--font-serif);
+    font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+    font-style: italic;
+    letter-spacing: 0.04em;
+    padding: 0.15em 0.5em;
+    cursor: pointer;
+    opacity: 0;
+    white-space: nowrap;
+    /* Aufsteigen + Verblaschen als Tintenstaub-Schleife */
+    animation: mood-word-rise var(--dur, 14s) linear var(--delay, 0s) infinite;
+    transition: color 0.3s, border-color 0.3s, text-shadow 0.3s, transform 0.2s;
+}
+.mood-word:hover,
+.mood-word:focus-visible {
+    color: var(--mood-accent);
+    outline: none;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--mood-accent) 60%, transparent);
+    animation-play-state: paused; /* Mouse-Ziel beruhigen: bei Hover/Fokus anhalten */
+}
+.mood-word.selected {
+    color: var(--mood-accent);
+    border-color: color-mix(in srgb, var(--mood-accent) 55%, transparent);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--mood-accent) 45%, transparent);
+    animation-play-state: paused;   /* Auswahl freeze: Wort bleibt stehen, lesbar */
+    opacity: 0.95;
+    transform: translateY(-45vh) scale(1.08);
+}
+@keyframes mood-word-rise {
+    0%   { opacity: 0; transform: translateY(0) scale(0.9); }
+    8%   { opacity: 0.85; }
+    55%  { opacity: 0.7; }
+    92%  { opacity: 0.25; }
+    100% { opacity: 0; transform: translateY(-92vh) scale(1.05); }
+}
+
+/* --- Auswahl-Leiste (unten) -------------------------------------------------- */
+
+.mood-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 1.2rem;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 0.7rem 1.4rem;
+    background: linear-gradient(to bottom, rgba(26, 22, 15, 0.92), rgba(15, 10, 5, 0.96));
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    max-width: calc(100vw - 2rem);
+}
+.mood-counter {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+.mood-counter strong { color: var(--mood-accent); font-weight: 500; }
+.mood-hint {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- Barrierefreiheit: reduzierte Bewegung ------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .mood-book { animation: none; }
+    .mood-word {
+        animation: none;
+        opacity: 0.9;
+        position: static;
+        transform: none;
+        display: inline-block;
+        margin: 0.35rem 0.5rem;
+    }
+    /* Reduced motion: Wörter als ruhiges, umkreisbares Feld statt Schleier */
+    .mood-word-field {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+        max-width: min(90vw, 720px);
+        margin-top: 2rem;
+        pointer-events: auto;
+    }
+    .mood-word.selected { transform: none; }
+}
+
+/* --- Schmale Fenster ---------------------------------------------------------- */
+@media (max-width: 640px) {
+    .mood-book { width: min(78vw, 340px); }
+    .mood-bar { gap: 0.7rem; padding: 0.6rem 0.9rem; }
+    .mood-hint { display: none; }
+}
