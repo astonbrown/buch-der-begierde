@@ -12,6 +12,8 @@ const DB = (() => {
     let _connected = false;
     let _leserinId = null;
     let _authUserId = null;
+    let _initPromise = null;      // Race-Schutz: initLeserin nur einmal ausführen
+    let _writeQueue = Promise.resolve(); // Race-Schutz: DB-Schreibvorgänge serialisieren
 
     function init() {
         try {
@@ -75,6 +77,14 @@ const DB = (() => {
     }
 
     async function initLeserin() {
+        // Race-Schutz: mehrfacher Aufruf (z.B. durch parallele Module)
+        // teilt sich dieselbe Initialisierung statt doppelt zu schreiben.
+        if (_initPromise) return _initPromise;
+        _initPromise = _initLeserinInner();
+        return _initPromise;
+    }
+
+    async function _initLeserinInner() {
         const cookieId = getOrCreateCookie();
 
         if (!_client) {
@@ -159,19 +169,24 @@ const DB = (() => {
 
     async function saveEingabe(text) {
         if (!_connected || !_leserinId) return;
-        try {
-            const { data } = await _client.from('leserinnen')
-                .select('eingaben').eq('id', _leserinId).single();
-            const eingaben = (data && data.eingaben) ? data.eingaben.slice() : [];
-            const zeit = new Date().toLocaleString('de-DE');
-            eingaben.push(zeit + ' | ' + text);
-            if (eingaben.length > CONFIG.MAX_EINGABEN) {
-                eingaben.splice(0, eingaben.length - CONFIG.MAX_EINGABEN);
+        // Race-Schutz: Read-Modify-Write serialisieren, damit parallele
+        // Aufrufe sich nicht gegenseitig überschreiben (Lost Update).
+        _writeQueue = _writeQueue.then(async () => {
+            try {
+                const { data } = await _client.from('leserinnen')
+                    .select('eingaben').eq('id', _leserinId).single();
+                const eingaben = (data && data.eingaben) ? data.eingaben.slice() : [];
+                const zeit = new Date().toLocaleString('de-DE');
+                eingaben.push(zeit + ' | ' + text);
+                if (eingaben.length > CONFIG.MAX_EINGABEN) {
+                    eingaben.splice(0, eingaben.length - CONFIG.MAX_EINGABEN);
+                }
+                await _client.from('leserinnen').update({ eingaben: eingaben }).eq('id', _leserinId);
+            } catch (e) {
+                console.warn('[DB] Eingabe speichern fehlgeschlagen:', e);
             }
-            await _client.from('leserinnen').update({ eingaben: eingaben }).eq('id', _leserinId);
-        } catch (e) {
-            console.warn('[DB] Eingabe speichern fehlgeschlagen:', e);
-        }
+        });
+        return _writeQueue;
     }
 
     async function loadState() {
@@ -186,9 +201,26 @@ const DB = (() => {
         return null;
     }
 
+    /**
+     * Setzt den persistierten Memory-State der eigenen Zeile zurück
+     * (Soft-Reset: kein DELETE, sondern UPDATE — die bewusst fehlende
+     * Delete-Policy in RLS bleibt unberührt).
+     */
+    async function clearMemoryState() {
+        if (!_connected || !_leserinId) return;
+        try {
+            await _client.from('leserinnen').update({
+                memory_state: null,
+                last_active: new Date().toISOString()
+            }).eq('id', _leserinId);
+        } catch (e) {
+            console.warn('[DB] Memory-Reset fehlgeschlagen:', e);
+        }
+    }
+
     return Object.freeze({
         init, isConnected, getLeserinId,
-        initLeserin, saveState, saveEingabe, loadState, getOrCreateCookie
+        initLeserin, saveState, saveEingabe, loadState, clearMemoryState, getOrCreateCookie
     });
 })();
 

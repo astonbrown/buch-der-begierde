@@ -159,10 +159,14 @@ async function initArchiv() {
     const btnExport = document.getElementById('btnArchivExport');
     if (btnExport) btnExport.addEventListener('click', _exportState);
 
-    // Reset-Button
+    // Reset-Button: löscht Session-State UND persistierten State.
+    // Vorher: MemoryEngine.reset() leerte nur die Session, die DB-Zeile
+    // blieb erhalten und wurde beim nächsten Laden wiederhergestellt —
+    // der Reset wirkte therefore illusorisch.
     const btnReset = document.getElementById('btnReset');
-    if (btnReset) btnReset.addEventListener('click', () => {
+    if (btnReset) btnReset.addEventListener('click', async () => {
         MemoryEngine.reset();
+        await DB.clearMemoryState();
         _renderNodeList('archivNodeList');
         _renderSummary();
         showToast('Gedächtnis zurückgesetzt', 'fa-trash-alt');

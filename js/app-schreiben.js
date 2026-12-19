@@ -4,7 +4,8 @@
 
 import { createParticles, initFadeInObserver, initPanelGlow } from './atmosphere.js';
 import { showToast } from './toast.js';
-import { navigateTo } from './navigation.js';
+import { navigateTo, setDbStatus } from './navigation.js';
+import DB from './db.js';
 import SchreibenEngine from './schreiben.js';
 import FragmentSelector, { FRAGMENT_DEFINITIONS } from './fragments.js';
 import MemoryEngine from './memory.js';
@@ -43,12 +44,20 @@ function initSchreiben() {
 
   SchreibenEngine.on((event, data) => {
     if (event === 'schreiben:submitted') {
-      showToast(`Erinnerung verankert — ${data.resonances.length} Resonanzen`, 'link');
+      showToast(`Erinnerung verankert — ${data.resonanzen.length} Resonanzen`, 'link');
     }
   });
 
   document.getElementById('btnBack')?.addEventListener('click', () => navigateTo('lesen.html'));
   showToast('Wähle ein Fragment für Anregungen', 'lightbulb');
+
+  // Datenbank-Anbindung: Ohne diese Initialisierung ist DB._connected
+  // immer false und saveEingabe verwirft Eingaben lautlos (Defekt #1).
+  DB.init();
+  DB.initLeserin().then((id) => {
+    setDbStatus(DB.isConnected());
+    console.log('[Schreiben] Leserinnen-ID:', id);
+  });
 }
 
 if (document.readyState === 'loading') {
