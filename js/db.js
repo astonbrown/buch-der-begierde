@@ -218,9 +218,27 @@ const DB = (() => {
         }
     }
 
+    /**
+     * Aufruf einer Supabase-RPC-Funktion (z. B. pruefe_zugangscode, T3).
+     * Graceful-Degradation wie alle DB-Operationen: bei fehlender
+     * Verbindung oder fehlender Funktion { data: null, error }.
+     * @param {string} name — Funktionsname (ohne Schema)
+     * @param {object} params — benannte Parameter der Funktion
+     */
+    async function callRpc(name, params = {}) {
+        if (!_client) return { data: null, error: { message: 'Supabase nicht verbunden' } };
+        try {
+            const { data, error } = await _client.rpc(name, params);
+            return { data, error };
+        } catch (e) {
+            return { data: null, error: e };
+        }
+    }
+
     return Object.freeze({
         init, isConnected, getLeserinId,
-        initLeserin, saveState, saveEingabe, loadState, clearMemoryState, getOrCreateCookie
+        initLeserin, saveState, saveEingabe, loadState, clearMemoryState, getOrCreateCookie,
+        callRpc
     });
 })();
 

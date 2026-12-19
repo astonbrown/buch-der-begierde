@@ -58,3 +58,22 @@ git commit -m "fix: Phase-1 Security & Performance (XSS, Supabase CDN, Version 0
   im Archiv löscht den Lesezeichen-Mirror bewusst NICHT — Gedächtnis und
   Leseposition sind getrennte Konzepte; ein Reset soll das Buch nicht
   auf Seite 47 zurückspulen.
+
+## T3 — Zugangscode-Freischaltung (2026-12-19)
+
+**Neu/geändert:** `supabase/zugangscodes.sql` (einmalig im Dashboard ausführen!),
+`js/access.js`, `js/db.js` (+`callRpc`), `js/config.js` (+`ACCESS_*`), `index.html`
+(Portal-Formular, Gate, Supabase-CDN mit SRI).
+
+**Wichtig — Browser-Modul-Cache:** Ohne Cache-Headerheuristik serviert der Browser
+altes `config.js`/`js/*.js` aus dem Modul-Cache, obwohl der Server neu liefert.
+Symptom: neue `CONFIG`-Schlüssel erscheinen `undefined` (Throttle disabled, Gate aus).
+Abhilfe: hard reload (Strg+F5) oder das Cache-Bust-Token `?v=YYYYMMDD` in den
+`<script>`-Tags von `index.html` hochzählen. `access.js` trägt defendive Defaults
+für alle `ACCESS_*`-Schlüssel, damit ein veralteter Cache die Sicherheit nicht
+stillschweigend deaktiviert (Gate-Default: aktiv; Throttle-Default: 10 s/5 min).
+
+**Sicherheitsmodell Zugangscodes:** Tabelle hat RLS ohne Policies (= deny-all für
+Browser); einziger Client-Zugang ist die security-definer-RPC `pruefe_zugangscode`
+(atomicer Einlösungs-Zähler, verständliche Fehlergründe). Rückfall/Schadensbegrenzung
+steht im SQL-Kopf (`DROP FUNCTION`/`DROP TABLE`).

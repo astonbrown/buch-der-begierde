@@ -59,6 +59,11 @@ export const CONFIG = Object.freeze({
     /* --- QR Scanner --- */
     QR_SCAN_DURATION: 6000,        // ms bis Simulationsergebnis
 
+    /* --- Zugangscodes (T3) --- */
+    ACCESS_GATE_ENABLED: true,          // false = Tor ohne Code öffnbar (Demo/Review)
+    ACCESS_THROTTLE_BASE_MS: 10000,    // Mindestabstand zwischen Prüfversuchen
+    ACCESS_THROTTLE_CAP_MS: 300000,    // Backoff-Obergrenze nach wiederholten Fehlschlägen
+
     /* --- Ollama --- */
     OLLAMA_ENDPOINT: 'http://localhost:11434',
     OLLAMA_MODEL: 'llama3.1',

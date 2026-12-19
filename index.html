@@ -325,6 +325,50 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep)
 /* Hide old seal if present */
 .seal { display: none; }
 
+/* ============================================================================
+   ACCESS CODE (T3 — Zugangscode-Freischaltung, js/access.js)
+   Pergament-Thema: Tintenfeld + Siegel-Akzent, wie die Buchseiten
+   ============================================================================ */
+.access-box {
+  margin-top: 0.9rem; width: 100%; max-width: 340px;
+  display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+  flex-shrink: 0;
+}
+.access-row { display: flex; gap: 0.5rem; width: 100%; }
+.access-input {
+  flex: 1; min-width: 0;
+  background: rgba(232,220,200,0.45);
+  border: 1px solid rgba(90,74,56,0.45);
+  color: #2a2218;
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.2vw, 0.8rem);
+  letter-spacing: 0.22em; text-transform: uppercase;
+  padding: 0.55em 0.9em; border-radius: 2px; outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), opacity var(--t-fast);
+}
+.access-input:focus { border-color: #6b1a1a; box-shadow: 0 0 12px rgba(107,26,26,0.15); }
+.access-input::placeholder { color: rgba(90,74,56,0.5); letter-spacing: 0.18em; }
+.access-input:disabled { opacity: 0.55; cursor: progress; }
+.access-msg {
+  font-family: var(--font-serif); font-style: italic;
+  font-size: clamp(0.6rem, 1.1vw, 0.75rem);
+  min-height: 1.3em; margin: 0; text-align: center;
+  color: #5a4a38; transition: opacity var(--t-fast);
+}
+.access-msg.error { color: #6b1a1a; }
+.access-msg.ok { color: #3a2e22; }
+.access-box.access-shake { animation: accessShake 0.4s ease; }
+@keyframes accessShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.access-confirmed {
+  font-family: var(--font-serif); font-style: italic;
+  font-size: clamp(0.55rem, 1vw, 0.68rem);
+  color: #5a4a38; opacity: 0.75; letter-spacing: 0.05em;
+}
+
 @media (max-width: 600px) {
   .page-left {
     left: 12%;
@@ -625,6 +669,15 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep)
         <div id="portalTextRight"></div>
         <div class="code-box" id="portalCode" onclick="scanCode()" style="opacity:0;pointer-events:none">X7-K9-Ω-42</div>
         <p class="hint" id="portalHint" style="opacity:0">Scanne den Code oder öffne das Tor</p>
+        <!-- Zugangscode-Freischaltung (T3): Einlösung per Formular oder ?code=-Link -->
+        <div class="access-box" id="accessBox">
+          <div class="access-row">
+            <input class="access-input" id="accessInput" type="text" placeholder="ZUGANGSCODE"
+                   autocomplete="off" spellcheck="false" maxlength="32" aria-label="Zugangscode eingeben">
+          </div>
+          <button class="enter-btn" id="accessBtn" type="button" style="opacity:0;pointer-events:none"><span>Code einlösen</span></button>
+          <p class="access-msg" id="accessMsg" role="status" aria-live="polite"></p>
+        </div>
         <button class="enter-btn" id="portalBtn" onclick="enterApp()" style="opacity:0;pointer-events:none"><span>Das Tor öffnen</span></button>
       </div>
     </div>
@@ -798,7 +851,11 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep)
 <!-- Page Transition Overlay -->
 <div id="page-transition"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script type="module" src="js/orientation.js"></script>
+<!-- Cache-Bust-Token: bei JS-Änderungen hochzählen, sonst serviert der Browser
+     altes Modul-Cache-Verzeichnis (heuristic caching ohne Cache-Header) -->
+<script type="module" src="js/access.js?v=20261219"></script>
 <script>
 /* ============================================================================
    INTRO: VIDEO HANDLING
@@ -917,6 +974,13 @@ function runPortalAnimation() {
     btn.style.transition = 'opacity 0.8s ease';
     btn.style.opacity = '1';
     btn.style.pointerEvents = 'auto';
+    // T3: Einlösen-Button erscheint im gleichen Rhythmus wie das Tor
+    const accessBtn = document.getElementById('accessBtn');
+    if (accessBtn) {
+      accessBtn.style.transition = 'opacity 0.8s ease';
+      accessBtn.style.opacity = '1';
+      accessBtn.style.pointerEvents = 'auto';
+    }
   }, rightDelay + 250);
 }
 
@@ -930,22 +994,83 @@ function showPortal() {
 }
 
 function enterApp() {
+  // T3-Gate: ohne Freischaltung öffnet das Tor nicht (CONFIG.ACCESS_GATE_ENABLED)
+  if (window.BDBAccess && window.BDBAccess.gateEnabled && !window.BDBAccess.hasAccess()) {
+    _showAccessMessage('error', 'Zugang erforderlich — bitte Code einlösen.');
+    _shakeAccessBox();
+    const input = document.getElementById('accessInput');
+    if (input) input.focus();
+    return;
+  }
   portal.classList.add('hidden-portal');
   app.classList.add('visible');
   nav.classList.add('visible');
   goTo('lesen');
 }
 
+/* ----- ACCESS CODE (T3) — UI-Verdrahtung; Logik in js/access.js ----- */
+function _showAccessMessage(kind, text) {
+  const msg = document.getElementById('accessMsg');
+  if (!msg) return;
+  msg.classList.remove('error', 'ok');
+  if (kind) msg.classList.add(kind);
+  msg.textContent = text || '';
+}
+
+function _shakeAccessBox() {
+  const box = document.getElementById('accessBox');
+  if (!box) return;
+  box.classList.remove('access-shake');
+  void box.offsetWidth; // Reflow erzwingen, damit die Animation neu startet
+  box.classList.add('access-shake');
+}
+
+window.addEventListener('bdb:access', (e) => {
+  const r = e.detail || {};
+  _showAccessMessage(r.ok ? 'ok' : 'error', r.message);
+  if (r.ok) {
+    _showAccessConfirmed();
+    // Nach erfolgreicher Einlösung direkt ins Buch (Kurze Verschnaufpause,
+    // damit die Bestätigungsmeldung sichtbar wird)
+    setTimeout(enterApp, r.viaUrl ? 500 : 1000);
+  } else {
+    _shakeAccessBox();
+  }
+});
+
+function _showAccessConfirmed() {
+  const msg = document.getElementById('accessMsg');
+  if (msg && !msg.classList.contains('error')) {
+    msg.classList.add('ok');
+    msg.textContent = 'Zugang bestätigt ✓';
+  }
+}
+
+function initAccessUi() {
+  // Bereits freigeschaltet? → dezenter Hinweis, Tor öffnet ohne Rückfrage
+  if (window.BDBAccess && window.BDBAccess.hasAccess()) {
+    _showAccessMessage('ok', 'Zugang bestätigt ✓');
+  }
+}
+document.addEventListener('DOMContentLoaded', initAccessUi);
+
 function scanCode() {
   const cb = document.getElementById('portalCode') || document.querySelector('.code-box');
-  if (!cb) return;
-  cb.style.transform = 'scale(1.05)';
-  cb.style.boxShadow = '0 0 25px rgba(107,26,26,0.25)';
-  setTimeout(() => {
-    cb.style.transform = 'scale(1)';
-    cb.style.boxShadow = 'none';
-    enterApp();
-  }, 500);
+  if (cb) {
+    cb.style.transform = 'scale(1.05)';
+    cb.style.boxShadow = '0 0 25px rgba(107,26,26,0.25)';
+    setTimeout(() => {
+      cb.style.transform = 'scale(1)';
+      cb.style.boxShadow = 'none';
+    }, 500);
+  }
+  // T3: Der Code-Block ist eine Marke; die echte Einlösung läuft über
+  // das Access-Formular (js/access.js) — Fokus dorthin lenken.
+  const input = document.getElementById('accessInput');
+  if (input) {
+    input.focus();
+    _showAccessMessage('', 'Code eingeben und mit „Code einlösen" bestätigen.');
+  }
 }
 
 function goTo(pageId) {
