@@ -1,0 +1,17 @@
+# --- Secrets & lokale Konfiguration (NIEMALS committen) ---
+public/js/config.local.js
+.env
+.env.local
+*.key
+*.pem
+service_role*
+
+# --- Node ---
+node_modules/
+
+# --- OS / Editor / Temp ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+tmp/

@@ -1,0 +1,25 @@
+/**
+ * config.local.js.example — Vorlage für die LAUFZEIT-KONFIGURATION.
+ *
+ * so verwenden:
+ *   1. Diese Datei nach  public/js/config.local.js  kopieren.
+ *   2. Werte eintragen (Project URL + publishable anon key aus dem
+ *      Supabase-Dashboard: Project Settings → API).
+ *   3. config.local.js enthält nur den ÖFFENTLICHEN anon-Key. Der anon-Key ist
+ *      für den Frontend-Einsatz gedacht; die tatsächliche Absicherung erfolgt
+ *      serverseitig über RLS + RPC-Funktionen (Master-Prompt 1.3).
+ *
+ * WARNUNG:
+ *   - Niemals den service_role-Key hier eintragen oder committen.
+ *   - Die echte config.local.js gehört in den lokalen Betrieb; ob sie committet
+ *      wird, ist wegen des öffentlichen anon-Key-Charakters vertretbar, sollte
+ *      aber bewusst entschieden werden (siehe .gitignore / docs/frontend.md).
+ */
+
+window.__BDB_CONFIG = {
+  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
+  SUPABASE_ANON_KEY: 'YOUR-PUBLISHABLE-ANON-KEY',
+};
+
+// Zusätzlich als ES-Modul-Export, falls jemand nur den Import nutzt:
+export const CONFIG = window.__BDB_CONFIG;
