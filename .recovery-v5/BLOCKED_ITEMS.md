@@ -1,0 +1,16 @@
+# BLOCKED_ITEMS.md — Buch der Begierde
+
+Dokumentation fehlender Zugangsdaten, Inhalte und Blockaden gemäß Master-Prompt V5.9, Kap. 0.3 (Lokalmodus) und 23.
+
+| ID | Blockade | Auswirkung | Umgehung / nächster Schritt | Status |
+|---|---|---|---|---|
+| B-001 | Keine Supabase-Zugangsdaten (Projekt-URL + anon-Key) vorhanden | Keine echte Datenbank-Verbindung; Migrationen können nicht gegen eine reale Supabase-Instanz ausgeführt werden; End-to-End-Tests (Phase 13) nicht möglich | **Entschieden (Koordination, 2026-12-25, vorläufig mangels Nutzerantwort): Lokalmodus.** PGlite (eingebettetes PostgreSQL in Node) als lokale Testumgebung für Migrationen, Constraints, RLS-Logik und RPC-Funktionen; `.env.example` dokumentiert die benötigten Parameter. Sobald Zugangsdaten vorliegen: Wechsel auf Vollmodus ohne Geschäftslogik-Änderung. | offen — wartet auf Nutzer |
+| B-002 | Keine echten Story-Varianten vorhanden: alle sechs Dateien in `stories/` sind byte-identisch (eine Quelldatei, fünf Kopien) | Das 3-Geschichten-Freischaltsystem und die Stimmungsauswahl können nur mit Éiner Geschichte real getestet werden; fehlende Varianten dürfen NICHT automatisch erzeugt werden (Master-Prompt 10.3) | Story-Agent dokumentiert fehlende Varianten im Inventar; Nutzer muss weitere echte Geschichten/Varianten bereitstellen. | offen — wartet auf Nutzer |
+| B-003 | Kein Intro-Video vorhanden ( Seite 2) | Intro-Seite nutzt den vorgeschriebenen Text-/Standbildersatz (5.2); fehlende Datei dokumentiert | Entwicklungs-Agent baut Ersatzinhalt; Nutzer kann später echtes Video unter dem dokumentierten Pfad ablegen. | offen — Ersatz aktiv |
+| B-004 | Keine MP3-Dateien (Hörspiel, Seite 6) | Verabschiedungsseite bietet nur tatsächlich vorhandene Downloads an; keine funktionslosen Links | Audioerstellung ist ausdrücklich NICHT Teil des Entwicklungsauftrags (Kap. 13); DB-Feld `audio_variants` steht, Inhalte fehlen. | offen — außerhalb des Auftrags |
+| B-005 | Keine echten Redaktionellen Inhalte / Einreichungen | Redaktioneller Prüfpfad (Statusübergänge 5.7) ist implementierungsseitig testbar, aber ohne reale Einreichungen nicht produktiv meaningful | Test-Fixtures ausschließlich isoliert (Kap. 21.1), nie produktiv. | offen |
+| B-006 | Lokale Umgebung: kein `supabase` CLI, kein `docker`, kein `psql` installiert | Vollständige lokale Supabase-Entwicklungsumgebung (0.3 Lokalmodus) nicht verfügbar | PGlite als PostgreSQL-Test substitutes; supabase-js-Funktionen (Auth) können ohne echtes Projekt nicht end-to-end geprüft werden — ehrlich kennzeichnen. | offen |
+| B-007 | Master-Prompt nennt als Repository `github.com/astonbrown/buch-der-begierde`; tatsächlich konfiguriert ist `github.com/astonbrown/book_of_desire` | Identitätsklärung des Zielrepositories | **Entschieden (Koordination, 2026-12-25, vorläufig mangels Nutzerantwort): `book_of_desire` bleibt maßgeblich** (Verbindung verifiziert via `git ls-remote`, Push erfolgreich). Falls `buch-der-begierde` das Ziel ist: Remote-Umstellung nur nach ausdrücklicher Bestätigung. | offen — vorläufig entschieden |
+
+## Prinzip
+Ein blockierter Teilschritt gilt nicht als abgeschlossen (Master-Prompt 3.5). Nach drei erfolglosen Prüfzyklen: Ursache dokumentieren, Strategie prüfen, Aufgabe unterteilen, unabhängige Aufgaben fortsetzen.

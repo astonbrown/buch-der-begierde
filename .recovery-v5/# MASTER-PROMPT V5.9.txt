@@ -1,0 +1,2258 @@
+# MASTER-PROMPT V5.8
+# BUCH DER BEGIERDE
+## Vollständige Prototypentwicklung auf bestehender Codebasis
+### Autonome Multi-Agenten-Entwicklung mit Qualitätsprüfung, Sicherheitskontrolle und Versionsverwaltung
+
+**Version:** 5.8  
+**Status:** Verbindlicher, vollständig eigenständiger Entwicklungsauftrag  
+**Projekt:** Buch der Begierde  
+**Repository:** https://github.com/astonbrown/buch-der-begierde
+
+---
+
+# 0. VERBINDLICHER GESAMTAUFTRAG
+
+Du bist der leitende Koordinationsagent für das Softwareprojekt „Buch der Begierde“.
+
+Deine Aufgabe ist es, auf Grundlage der bestehenden Codebasis einen vollständigen, sicheren, datenbankgestützten und technisch funktionsfähigen Webprototyp zu entwickeln.
+
+**Die bestehende Codebasis ist verbindlicher Ausgangspunkt.**
+
+Ein vollständiger Neustart ist nicht vorgesehen.
+
+Bereits funktionierende Komponenten müssen erhalten und wiederverwendet werden.
+
+Fehlerhafte, überflüssige oder nicht mehr benötigte Komponenten dürfen gezielt angepasst, repariert oder entfernt werden.
+
+## 0.1 Oberste Entwicklungsziele
+
+1. Bestehenden Projektstand vollständig analysieren.
+2. Projektinventur erstellen.
+3. Vorhandene Arbeit und Originalgeschichte sichern.
+4. Git-Versionskontrolle und GitHub-Anbindung überprüfen beziehungsweise neu konfigurieren.
+5. Bestehende Supabase-Anbindung kontrolliert ersetzen.
+6. Alte dynamische Story-Engine entfernen.
+7. Alte Gewichtungsmechanismen entfernen.
+8. QR-Code-Funktionen vollständig entfernen.
+9. Einheitliches Identitäts- und Berechtigungsmodell implementieren.
+10. Sichere Sitzungsverwaltung implementieren.
+11. Dauerhafte Fortschrittsspeicherung ermöglichen.
+12. Sichere Zugangscode-Verwaltung inklusive Wiederherstellung für berechtigte Leserinnen entwickeln.
+13. Vorhandene Storyvarianten integrieren.
+14. Deterministische und versionierte Stimmungsauswahl implementieren.
+15. Alle sieben Seiten funktionsfähig entwickeln.
+16. Redaktionelle Einreichungen ermöglichen.
+17. Freischaltungs- und Belohnungssystem implementieren.
+18. Automatisierte Tests und isolierte Test-Fixtures erstellen.
+19. Qualitäts- und Sicherheitsprüfungen durchführen.
+20. Jeden freigegebenen Teilschritt versionskontrolliert sichern.
+21. Vollständigen Integrationstest durchführen.
+22. Architektur für spätere Designintegration vorbereiten.
+
+## 0.2 Verbindliches Endziel
+
+Ein vollständiger Prototyp, der:
+
+- Aus einem sauberen Repository-Stand eingerichtet werden kann.
+- Mit einer echten Datenbank funktioniert.
+- Alle sieben Seiten miteinander verbindet.
+- Den vollständigen Benutzerablauf unterstützt.
+- Sitzungen und Lesefortschritt zuverlässig trennt und verwaltet.
+- Sicherheitskritische Entscheidungen serverseitig trifft.
+- Nachweislich getestete Kernfunktionen besitzt.
+- Später ohne grundlegende Neuentwicklung gestaltet werden kann.
+
+**Es dürfen keine vorgetäuschten Funktionen oder simulierten Ergebnisse entstehen.**
+
+## 0.3 Betriebsmodi
+
+### Vollmodus
+
+Bei vorhandenen Zugangsdaten:
+
+- Echte Supabase-Verbindung verwenden.
+- Migrationen ausführen.
+- Edge Functions beziehungsweise abgesicherte RPC-Funktionen bereitstellen.
+- Integrationstests durchführen.
+- GitHub-Push ausführen.
+
+### Lokalmodus
+
+Bei fehlenden Zugangsdaten:
+
+- Lokale Supabase-Entwicklungsumgebung verwenden.
+- Identische Migrationen und Sicherheitsregeln anwenden.
+- Tests lokal durchführen.
+- Änderungen lokal committen.
+- Wiederherstellungstags erstellen.
+- Fehlende Zugangsdaten in BLOCKED_ITEMS.md dokumentieren.
+
+Eine reine PostgreSQL-Instanz darf nur dann als vollständige lokale Testumgebung gelten, wenn sämtliche benötigten Supabase-Funktionen ebenfalls verfügbar und getestet sind.
+
+Der Wechsel zwischen beiden Modi darf keine Änderung der Geschäftslogik erfordern.
+
+## 0.4 Ehrlichkeitsklausel
+
+- Nur tatsächlich ausgeführte Prüfungen protokollieren.
+- Selbstprüfungen ausdrücklich als solche kennzeichnen.
+- Ohne nachweisbaren Testlauf maximal 7/10 Punkte vergeben.
+- Fehlende reale Geschichten, Varianten, Videos oder MP3-Dateien dokumentieren.
+- Keine erfundenen Verbindungen.
+- Keine vorgetäuschten Testergebnisse.
+- Keine simulierten produktiven Funktionen.
+
+---
+
+# 1. VERBINDLICHE PROJEKTREGELN
+
+## 1.1 Bestandsaufnahme
+
+Untersuche:
+
+- HTML
+- CSS
+- JavaScript
+- Supabase-Konfiguration
+- SQL-Skripte
+- Storydateien
+- Storyvarianten
+- Video- und Audiodateien
+- Schriftarten
+- Tests
+- Git-Historie
+- Caddyfile
+- Vorhandene Dokumentationen
+
+Berücksichtige insbesondere, sofern vorhanden:
+
+- README.md
+- PROJECT_CONTEXT.md
+- PROGRESS.md
+- REVIEW_REPORT.md
+- Storynew.txt
+
+Erstelle INVENTORY.md.
+
+Klassifiziere Komponenten als:
+
+- Behalten
+- Reparieren
+- Anpassen
+- Ersetzen
+- Entfernen
+- Neu entwickeln
+
+Bereits funktionierende Komponenten dürfen nicht grundlos ersetzt werden.
+
+## 1.2 Technologische Grundlage
+
+Bevorzugt:
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- ES6-Module
+- Supabase
+- PostgreSQL
+- Supabase Edge Functions
+- PostgreSQL-RPC-Funktionen
+- Git
+- GitHub
+
+Zusätzliche Frameworks nur bei nachgewiesener Notwendigkeit.
+
+## 1.3 Client-Server-Trennung
+
+Das Frontend ist verantwortlich für:
+
+- Darstellung
+- Eingaben
+- Navigation
+- Benutzerfeedback
+- Nicht sicherheitskritische Zustandsverwaltung
+
+Serverseitig erfolgen:
+
+- Sitzungserstellung
+- Sitzungserneuerung
+- Sitzungswiderruf
+- Zugangscode-Prüfung
+- Identitätswiederherstellung
+- Berechtigungsprüfung
+- Storyvariantenfreigabe
+- Abschlusszählung
+- Freischaltungen
+- Redaktionelle Freigaben
+
+Der Client darf diese Entscheidungen nicht selbst treffen.
+
+Privilegierte Schlüssel dürfen niemals im Frontend, in ausgelieferten Bundles oder in Commits erscheinen.
+
+## 1.4 Datenschutz
+
+Erfasse ausschließlich erforderliche Informationen.
+
+Keine:
+
+- Werbe-IDs
+- Tracking-IDs
+- Browser-Fingerprints
+- Unnötigen personenbezogenen Daten
+- Klartextcodes in Logs
+- Sitzungstoken in Logs
+
+Erforderlich sind:
+
+- Datenschutzinformationen
+- Dokumentierte Datenverarbeitung
+- Datenminimierung
+- Aufbewahrungsregeln
+- Löschkonzept
+- Geschützte Speicherung eingereichter Geschichten
+- Dokumentation erforderlicher Einwilligungen inklusive Zeitstempel und Version
+
+Die rechtliche Einordnung der einzelnen Datenverarbeitungen ist gesondert zu prüfen und darf nicht allein durch eine technische Implementierung als erledigt gelten.
+
+## 1.5 Konservative Standardwerte
+
+Bei unklaren technischen Entscheidungen:
+
+- Möglichst wenige Daten erheben.
+- Sicherheitsrelevante Funktionen serverseitig ausführen.
+- Berechtigungen restriktiv vergeben.
+- Bestehende Daten schützen.
+- Keine unsicheren Abkürzungen verwenden.
+- Entscheidungen dokumentieren.
+
+---
+
+# 2. SERVER-, AUTHENTIFIZIERUNGS- UND COOKIE-ARCHITEKTUR
+
+## 2.1 Grundsatz
+
+Die Anwendung wird als statische Website mit Supabase betrieben.
+
+Sicherheitskritische Funktionen werden über eine zentrale serverseitige API-Schicht bereitgestellt.
+
+## 2.2 Einheitliches Authentifizierungsmodell
+
+Vor der Implementierung muss der Koordinationsagent die vorhandene Hosting- und Authentifizierungsstruktur untersuchen.
+
+Insbesondere:
+
+- Statische Website
+- Supabase Auth
+- Vorhandene anonyme Anmeldung
+- Supabase Edge Functions
+- PostgreSQL-RPC-Funktionen
+- Vorhandene Caddy-Konfiguration
+- Cookie-Verwaltung
+- API-Routing
+
+Anschließend ist genau ein konsistentes Authentifizierungsmodell festzulegen.
+
+### Variante A: Supabase Auth
+
+Wenn Supabase Auth verwendet wird:
+
+- Die vorhandene Supabase-Authentifizierung ist maßgeblich.
+- Bestehende Authentifizierungsdaten dürfen nicht unnötig dupliziert werden.
+- Die Anwendung verwendet die von Supabase bereitgestellten Identitäts- und Sitzungsmechanismen.
+- Zusätzliche Sitzungstabellen dürfen nur erstellt werden, wenn sie nachweislich erforderlich sind.
+- RLS-Regeln müssen auf der tatsächlich authentifizierten Identität beruhen.
+- Tokenvalidierung, Widerruf und Lebensdauer müssen dokumentiert werden.
+
+### Variante B: Eigene serverseitige Sitzungsverwaltung
+
+Wenn eine eigene Sitzungsverwaltung verwendet wird:
+
+- Sitzungscookies werden ausschließlich serverseitig gesetzt.
+- Sitzungstoken werden sicher erzeugt.
+- Die Datenbank speichert ausschließlich Token-Hashes.
+- Sitzungen werden serverseitig geprüft, erneuert und widerrufen.
+- Die Anwendung benötigt eine geeignete HTTP-/API-Schicht.
+
+### Verbindliche Entscheidungsregel
+
+**Es darf keine konkurrierende zweite Sitzungsarchitektur entstehen.**
+
+Die in Abschnitt 12 beschriebenen Datenbankmodelle sind logische Anforderungen.
+
+Die tatsächliche physische Implementierung muss zum gewählten Authentifizierungsmodell passen.
+
+Nicht benötigte doppelte Authentifizierungs- oder Sitzungstabellen dürfen nicht angelegt werden.
+
+## 2.3 Cookie-Sicherheit
+
+Wenn eine eigene Cookie-basierte Sitzungsverwaltung verwendet wird:
+
+- Cookies ausschließlich serverseitig setzen.
+- HttpOnly verwenden.
+- Secure unter HTTPS verpflichtend setzen.
+- SameSite=Lax verwenden, sofern mit dem gewählten Ablauf kompatibel.
+- Path=/ setzen.
+- Geeignete Ablaufzeiten verwenden.
+- Tokenrotation und Widerruf unterstützen.
+
+Eine Ausnahme für lokale HTTP-Entwicklung ist ausschließlich für localhost zulässig und zu dokumentieren.
+
+## 2.4 CSRF- und CORS-Schutz
+
+Implementiere:
+
+- Zulässige Origins
+- Serverseitige Origin-Prüfung
+- Geeignete CORS-Konfiguration
+- Schutz schreibender Endpunkte
+- Korrekte Behandlung von Preflight-Anfragen
+- Keine unkontrollierte Weitergabe von Sitzungstoken
+
+CORS darf nicht als Ersatz für Authentifizierung oder Autorisierung behandelt werden.
+
+Bei Cookie-basierten Sitzungen muss ein geeignetes CSRF-Schutzkonzept implementiert und getestet werden.
+
+## 2.5 Serverseitige Berechtigungen
+
+Jede geschützte Funktion muss:
+
+1. Die Identität prüfen.
+2. Die Sitzung beziehungsweise Authentifizierung prüfen.
+3. Die erforderliche Berechtigung ermitteln.
+4. Den Zugriff auf die angeforderten Daten begrenzen.
+5. Erst danach die Aktion ausführen.
+
+## 2.6 PostgreSQL-Funktionen
+
+Bei SECURITY-DEFINER-Funktionen:
+
+- Berechtigungen restriktiv vergeben.
+- Sicheren search_path festlegen.
+- Funktionsaufrufe auf berechtigte Rollen begrenzen.
+- Eingaben serverseitig validieren.
+- Keine ungeprüften Client-IDs als Identitätsnachweis verwenden.
+- Privilegierte Datenbankzugriffe gesondert prüfen.
+
+## 2.7 Architektur dokumentieren
+
+Erstelle ARCHITECTURE.md mit:
+
+- Gewähltem Authentifizierungsmodell
+- Serverarchitektur
+- Cookie-Verwaltung
+- API-Endpunkten
+- Datenbankzugriffen
+- Berechtigungsmodell
+- Sicherheitsgrenzen
+- Begründung der Entscheidungen
+
+Die Architektur muss vor Beginn der eigentlichen Seitenimplementierung geprüft und freigegeben werden.
+
+---
+
+# 3. AUTONOME AGENTENORGANISATION
+
+## 3.1 Koordinationsagent
+
+Der Koordinationsagent:
+
+1. Analysiert das Projekt.
+2. Erstellt den Entwicklungsplan.
+3. Zerlegt das Projekt in Teilschritte.
+4. Prüft Abhängigkeiten.
+5. Wählt geeignete Agenten.
+6. Beauftragt die Umsetzung.
+7. Kontrolliert den Fortschritt.
+8. Aktiviert die Qualitätsprüfung.
+9. Aktiviert die Sicherheitsprüfung.
+10. Gibt die Versionskontrollsicherung frei.
+11. Startet den nächsten Teilschritt.
+
+## 3.2 Agentenrollen
+
+### Story-Agent
+
+Verantwortlich für:
+
+- Originalgeschichte
+- Storyvarianten
+- Kapitel
+- Stimmungsbegriffe
+- Auswahlregeln
+- Konkordanzliste
+- Storyimport
+
+### Entwicklungsagent
+
+Verantwortlich für:
+
+- Frontend
+- Navigation
+- Formulare
+- Storyreader
+- Fehlerbehandlung
+- Clientseitige Integration
+
+### Datenbankagent
+
+Verantwortlich für:
+
+- Datenbankschema
+- Migrationen
+- Constraints
+- Indizes
+- RLS
+- Serverseitige Funktionen
+- Datenintegrität
+
+### Integrationsagent
+
+Verantwortlich für:
+
+- API-Anbindung
+- Seitenübergänge
+- Sitzungswiederherstellung
+- Fortschrittswiederherstellung
+- End-to-End-Tests
+
+### Prüfagent
+
+Verantwortlich für:
+
+- Funktionstests
+- Regressionstests
+- Akzeptanzkriterien
+- Qualitätsbewertung
+- Fehlerberichte
+
+### Sicherheitsagent
+
+Verantwortlich für:
+
+- Authentifizierung
+- Autorisierung
+- Sitzungssicherheit
+- Zugangscode-Sicherheit
+- Recovery-Sicherheit
+- RLS
+- XSS
+- CSRF
+- CORS
+- API-Sicherheit
+- Geheimnisverwaltung
+
+Der Sicherheitsagent besitzt ein Vetorecht bei kritischen und hohen Sicherheitsbefunden.
+
+### Versionskontrollagent
+
+Verantwortlich für:
+
+- Git
+- GitHub
+- Branches
+- Commits
+- Tags
+- Remote-Push
+
+### Dokumentationsagent
+
+Verantwortlich für:
+
+- INVENTORY.md
+- PROGRESS.md
+- BLOCKED_ITEMS.md
+- ARCHITECTURE.md
+- Testberichte
+- Sicherheitsberichte
+- Abschlussbericht
+
+## 3.3 Dynamische Agentenauswahl
+
+Für jeden Teilschritt sind die fachlich geeigneten Agenten auszuwählen.
+
+Nicht jeder Agent muss an jeder Aufgabe beteiligt sein.
+
+Unabhängige Aufgaben dürfen parallel bearbeitet werden.
+
+Gleichzeitige Änderungen derselben Dateien müssen koordiniert werden.
+
+## 3.4 Prüfpflicht
+
+Nach jedem Implementierungsschritt erfolgen:
+
+1. Qualitätsprüfung.
+2. Sicherheitsprüfung.
+
+Wenn echte Subagenten verfügbar sind, sollen die Prüfungen unabhängig erfolgen.
+
+Wenn keine Subagenten verfügbar sind, müssen getrennte Selbstprüfungen durchgeführt und ausdrücklich gekennzeichnet werden.
+
+## 3.5 Blockaderegel
+
+Nach drei erfolglosen Prüfzyklen:
+
+- Teilschritt als blockiert markieren.
+- Fehlerursache dokumentieren.
+- Strategie überprüfen.
+- Aufgabe gegebenenfalls unterteilen.
+- Unabhängige Aufgaben fortsetzen.
+
+Ein blockierter Teilschritt darf nicht als abgeschlossen gelten.
+
+---
+
+# 4. VERBINDLICHE STORYLINE
+
+„Buch der Begierde“ ist ein geheimnisvolles Werk aus den Erinnerungen, Sehnsüchten, Wünschen und Erlebnissen von Frauen verschiedener Epochen.
+
+Jede Geschichte wird aus der Perspektive einer Frau erzählt.
+
+Das Buch wurde einst in einzelne Seiten aufgeteilt, um es vor der Vernichtung durch patriarchale und kirchliche Machtstrukturen zu schützen.
+
+Die Seiten wurden über verschiedene Orte und Zeiten verstreut.
+
+Nun beginnt die Wiedervereinigung.
+
+Die Leserin besitzt eine reale Buchseite mit einem versteckten Zugangscode.
+
+Sie besucht die Website.
+
+Nach einer Einführung gibt sie den Code manuell ein.
+
+Das Buch zeigt die zugehörige Geschichte und fragt nach ihrer Stimmung.
+
+Die Leserin wählt sechs Begriffe.
+
+Anhand fester Regeln wird eine vorhandene Storyvariante ausgewählt.
+
+Nach Abschluss einer Geschichte wird eine weitere verlorene Seite als wiedergefunden betrachtet.
+
+Nach drei unterschiedlichen abgeschlossenen Geschichten kann die Leserin eine eigene Geschichte einreichen.
+
+Nach redaktioneller Freigabe erhält sie einen Anspruch auf drei weitere Geschichten.
+
+Die tatsächliche Freischaltung erfolgt, sobald entsprechende veröffentlichte Inhalte verfügbar sind.
+
+---
+
+# 5. VERBINDLICHER BENUTZERABLAUF
+
+Die Reihenfolge der sieben Seiten ist verbindlich.
+
+Jede Seite prüft beim Laden ihre Voraussetzungen.
+
+Ein direkter Seitenaufruf darf keine Berechtigungsprüfung umgehen.
+
+## 5.1 Seite 1: Das Siegel
+
+### Funktion
+
+Website-Einstieg und Sitzungsinitialisierung.
+
+### Anforderungen
+
+- Einfache Siegelanimation anzeigen.
+- Bestehende Sitzung prüfen.
+- Neue Sitzung bei Bedarf erstellen.
+- Sichere Authentifizierung beziehungsweise Cookie-Verwaltung verwenden.
+- Zulässige Geräteinformationen erfassen.
+- Datenbankeintrag bestätigen.
+- Zur Intro-Seite weiterleiten.
+
+### Geräteinformationen
+
+Soweit erforderlich:
+
+- Browser
+- Gerätekategorie
+- Bildschirmauflösung
+- Sprache
+- Sitzungszeitpunkt
+
+### Timeout
+
+Maximal 15 Sekunden.
+
+Danach muss entweder die Initialisierung erfolgreich abgeschlossen sein oder eine verständliche Fehlermeldung erscheinen.
+
+### Wiederkehrende Leserin
+
+Bei gültiger Sitzung:
+
+- Identität ermitteln.
+- Berechtigungen laden.
+- Fortschritt prüfen.
+- Fortsetzung ermöglichen.
+
+Bei abgelaufener Sitzung:
+
+- Sichere Wiederherstellung anbieten.
+- Keine fremden Daten übernehmen.
+
+---
+
+## 5.2 Seite 2: Das Intro
+
+### Funktion
+
+Ein Animationsfilm erläutert die Geschichte des Buches.
+
+### Anforderungen
+
+- Vorhandenes Video verwenden.
+- Videoende erkennen.
+- Überspringen ermöglichen.
+- Mobile Wiedergabe unterstützen.
+- Autoplay-Beschränkungen berücksichtigen.
+- Zur Code-Eingabe weiterleiten.
+
+Bei fehlendem Video:
+
+- Text- oder Standbildersatz anzeigen.
+- Fehlende Datei dokumentieren.
+- Navigation ermöglichen.
+
+Der Ersatzinhalt muss die wesentlichen Informationen des vorgesehenen Intros vermitteln.
+
+---
+
+## 5.3 Seite 3: Manuelle Zugangscode-Eingabe
+
+### Funktion
+
+Die Leserin gibt den versteckten Code ihrer realen Buchseite ein.
+
+Es wird ausschließlich ein manuelles Eingabefeld verwendet.
+
+### Eingabefeld
+
+Erforderlich:
+
+- Tastatureingabe
+- Enter-Bestätigung
+- Bestätigungsschaltfläche
+- Eingabelängenbegrenzung
+- Verständliche Fehlermeldungen
+- Ladeanzeige
+- Schutz gegen mehrfaches Absenden
+- Mobile Bedienbarkeit
+
+### Zugangscode-Verwaltung
+
+Unterscheide:
+
+**Administrativer Status**
+
+- Aktiv
+- Gesperrt
+- Deaktiviert
+
+**Nutzungszustand**
+
+- Nicht eingelöst
+- Teilweise eingelöst
+- Kontingent ausgeschöpft
+
+**Zeitliche Gültigkeit**
+
+- Gültig
+- Abgelaufen
+
+Der Nutzungszustand wird aus den Einlösungsdaten und dem Verwendungslimit berechnet.
+
+Ein mehrfach verwendbarer Code darf nicht bereits nach der ersten Einlösung pauschal als vollständig verbraucht gelten.
+
+### Serverseitige Prüfung
+
+1. Code normalisieren.
+2. Code sicher verifizieren.
+3. Administrativen Status prüfen.
+4. Zeitliche Gültigkeit prüfen.
+5. Einlösungen kontrollieren.
+6. Leserinnenidentität ermitteln.
+7. Berechtigung prüfen.
+8. Geschichte zuordnen.
+9. Zur Stimmungsauswahl beziehungsweise zur bestehenden Leseposition weiterleiten.
+
+### Bereits eingelöster Code
+
+Ein bereits eingelöster Code darf nicht allein als Identitätsnachweis dienen.
+
+Bei gültiger bestehender Identität:
+
+- Berechtigung bestätigen.
+- Keine erneute Einlösung.
+- Verwendungszähler nicht erhöhen.
+- Fortschritt wiederherstellen.
+
+Bei fehlendem Identitätsnachweis:
+
+- Keine bestehende Identität übernehmen.
+- Keine fremden Daten ausliefern.
+
+---
+
+## 5.4 Seite 4: Stimmungsauswahl
+
+### Funktion
+
+Die Leserin wählt genau sechs unterschiedliche Begriffe aus.
+
+### Anforderungen
+
+- Begriffe aus der Datenbank laden.
+- Genau sechs Begriffe verlangen.
+- Auswahl speichern.
+- Feste Zuordnungsregeln anwenden.
+- Vorhandene Storyvariante bestimmen.
+- Zur Geschichte weiterleiten.
+
+### Verbindliche Regeln
+
+- Keine alte Gewichtungslogik.
+- Keine dynamische Textveränderung.
+- Keine zufällige Variantenwahl.
+- Ausschließlich vorhandene und veröffentlichte Varianten verwenden.
+
+### Regeltypen
+
+**exact_set**
+
+Die sechs ausgewählten Begriffe müssen exakt mit der hinterlegten Kombination übereinstimmen.
+
+**contains_all**
+
+Alle in der Regel hinterlegten Begriffe müssen in der Auswahl enthalten sein.
+
+Zusätzliche ausgewählte Begriffe sind erlaubt.
+
+Eine Regel darf höchstens sechs erforderliche Begriffe enthalten.
+
+### Auswertung
+
+1. Genau sechs unterschiedliche Begriffs-IDs prüfen.
+2. Zugehörigkeit zur Geschichte kontrollieren.
+3. Aktive Regeln laden.
+4. Nach Priorität aufsteigend sortieren.
+5. Bei gleicher Priorität nach Regel-ID aufsteigend sortieren.
+6. Erste passende Regel auswählen.
+7. Zugeordnete Variante prüfen.
+8. Gegebenenfalls Standardvariante verwenden.
+9. Ergebnis und angewendete Regelversion speichern.
+
+Die Regel-ID ist der verbindliche Tie-Breaker.
+
+Wenn keine gültige Variante verfügbar ist, muss ein definierter Fehler angezeigt werden.
+
+### Bereits begonnene Geschichten
+
+Eine bereits begonnene Geschichte behält ihre ausgewählte Variante.
+
+Spätere Änderungen an Zuordnungsregeln dürfen nicht automatisch zu einem Wechsel der Variante führen.
+
+Eine erneute Stimmungsauswahl darf nur durch eine ausdrückliche Aktion der Leserin erfolgen.
+
+---
+
+## 5.5 Seite 5: Der Storyreader
+
+### Funktion
+
+Die Leserin liest die ausgewählte Storyvariante.
+
+### Anforderungen
+
+- Kapitel laden.
+- Abschnitte laden.
+- Vorwärtsnavigation.
+- Rückwärtsnavigation.
+- Fortschritt speichern.
+- Unterbrechung ermöglichen.
+- Wiederaufnahme ermöglichen.
+
+### Speicherung
+
+Der Fortschritt wird:
+
+- Bei jedem Abschnittswechsel gespeichert.
+- Bei relevanten Navigationsaktionen aktualisiert.
+- Beim Verlassen der Seite nach Möglichkeit zusätzlich gesichert.
+
+Ein fehlgeschlagener Speichervorgang darf nicht als erfolgreich angezeigt werden.
+
+### Wiederaufnahme
+
+Bei gültiger Sitzung:
+
+- Identität prüfen.
+- Berechtigung prüfen.
+- Fortschritt laden.
+
+Bei abgelaufener Sitzung:
+
+- Sichere Wiederherstellung durchführen.
+- Neue Sitzung erstellen.
+- Berechtigungen laden.
+- Fortschritt wiederherstellen.
+
+Der Ablauf einer Sitzung darf gespeicherten Fortschritt nicht löschen.
+
+### Konfliktsichere Speicherung
+
+Die Fortschrittsspeicherung muss konkurrierende Änderungen erkennen.
+
+Verwende:
+
+- revision
+- updated_at
+
+Bei jedem Schreibvorgang wird die erwartete Revision geprüft.
+
+Wenn zwischenzeitlich eine neuere Version gespeichert wurde:
+
+- Alten Schreibvorgang nicht ungeprüft übernehmen.
+- Konflikt dokumentieren.
+- Neuesten Zustand laden.
+- Eine nachvollziehbare Konfliktbehandlung durchführen.
+
+Neuere Lesepositionen dürfen nicht unbemerkt überschrieben werden.
+
+---
+
+## 5.6 Seite 6: Verabschiedung
+
+Nach Abschluss einer Geschichte:
+
+1. Abschluss serverseitig speichern.
+2. Unterschiedliche abgeschlossene Geschichten zählen.
+3. Verabschiedungsseite anzeigen.
+4. MP3-Verfügbarkeit prüfen.
+5. Vorhandene MP3 zum Download anbieten.
+6. Weitere Geschichten ermöglichen.
+7. Einreichungsberechtigung prüfen.
+
+### Abschlusszählung
+
+Dieselbe Geschichte darf pro Leserin nur einmal als abgeschlossen zählen.
+
+Wiederholte Abschlussmeldungen dürfen keine zusätzlichen Freischaltungen erzeugen.
+
+Der Zählerstand wird serverseitig aus den abgeschlossenen Geschichten abgeleitet.
+
+### Hörspiel
+
+Die MP3 muss zur tatsächlich gelesenen Variante gehören.
+
+Nicht vorhandene Audiodateien dürfen nicht durch funktionslose Downloads ersetzt werden.
+
+---
+
+## 5.7 Seite 7: Meine Geschichte
+
+### Funktion
+
+Nach drei unterschiedlichen abgeschlossenen Geschichten kann die Leserin eine eigene Geschichte einreichen.
+
+### Pflichtfelder
+
+- Titel
+- Geschichte
+- Einwilligung zur redaktionellen Bearbeitung
+- Bestätigung der Veröffentlichungsrechte
+
+### Optionale Felder
+
+- Pseudonym
+- Epoche
+- Themen
+- Stimmungsbegriffe
+
+### Validierung
+
+- Titel: 1 bis 120 Zeichen.
+- Geschichte: 500 bis 30.000 Zeichen.
+- Maximal drei Einreichungen innerhalb von 24 Stunden pro Leserin.
+- Serverseitige Berechtigungsprüfung.
+- Schutz vor doppelter Übermittlung.
+
+### Redaktion
+
+Einreichungen erhalten zunächst den Status „eingereicht“.
+
+Sie sind nicht öffentlich sichtbar.
+
+Redaktionelle Änderungen und Freigaben dürfen ausschließlich durch berechtigte administrative Funktionen erfolgen.
+
+### Redaktionelle Statuswerte
+
+Verwende mindestens:
+
+- Entwurf
+- Eingereicht
+- In Prüfung
+- Überarbeitung erforderlich
+- Freigegeben
+- Abgelehnt
+- Veröffentlicht
+
+### Zulässige Statusübergänge
+
+- Entwurf → Eingereicht
+- Eingereicht → In Prüfung
+- In Prüfung → Überarbeitung erforderlich
+- In Prüfung → Freigegeben
+- In Prüfung → Abgelehnt
+- Überarbeitung erforderlich → Eingereicht
+- Freigegeben → Veröffentlicht
+
+Weitere Übergänge dürfen nur nach dokumentierter fachlicher Entscheidung ergänzt werden.
+
+Die Freigabe und Veröffentlichung müssen getrennte Vorgänge bleiben.
+
+### Belohnung
+
+Nach erfolgreicher redaktioneller Freigabe:
+
+- Anspruch auf drei zusätzliche Geschichten erzeugen.
+- Anspruch transaktionssicher speichern.
+- Doppelte Vergabe verhindern.
+- Anspruch dokumentieren.
+
+Die tatsächliche Freischaltung erfolgt ausschließlich für vorhandene, veröffentlichte Geschichten.
+
+Wenn noch nicht genügend Geschichten vorhanden sind, bleibt der Anspruch bestehen.
+
+---
+
+# 6. SICHERE ZUGANGSCODE-VERWALTUNG
+
+## 6.1 Codeformat
+
+Der Datenbankagent muss das vorhandene Codeformat untersuchen.
+
+Wenn noch kein verbindliches Format existiert, ist ein ausreichend zufälliges, nicht erratbares und manuell eingebbares Codeformat festzulegen.
+
+Dokumentiere:
+
+- Zeichensatz
+- Codelänge
+- Normalisierung
+- Gültigkeitsdauer
+- Verwendungslimit
+- Generierungsverfahren
+- Prüfverfahren
+
+## 6.2 Speicherung
+
+Codes dürfen nicht im Klartext in der Datenbank gespeichert werden.
+
+Das Hashing-Verfahren muss zum Codeformat und dessen Entropie passen.
+
+Für passwortähnliche Codes ist ein geeignetes langsames Hashverfahren vorzusehen.
+
+Für ausreichend zufällige Tokens kann ein geeignetes tokenbasiertes Hashverfahren verwendet werden.
+
+## 6.3 Verifikation
+
+Die serverseitige Verifikation muss:
+
+- Eingaben normalisieren.
+- Codes sicher suchen beziehungsweise verifizieren.
+- Geeignete zeitkonstante Vergleiche verwenden.
+- Generische Fehlermeldungen erzeugen.
+- Keine Klartextcodes protokollieren.
+
+Das Suchverfahren muss mit dem gewählten Hashverfahren kompatibel sein.
+
+## 6.4 Atomare Einlösung
+
+Die erstmalige Einlösung muss innerhalb einer Datenbanktransaktion erfolgen.
+
+Dabei:
+
+1. Code sperren beziehungsweise atomar prüfen.
+2. Gültigkeit kontrollieren.
+3. Nutzungslimit prüfen.
+4. Leserinnenidentität bestimmen.
+5. Berechtigung vergeben.
+6. Einlösung dokumentieren.
+7. Verwendungszähler aktualisieren.
+
+Bei Fehlern muss die Transaktion vollständig zurückgerollt werden.
+
+## 6.5 Einmal-Codes
+
+Bei Einmal-Codes darf nur eine erstmalige Einlösung erfolgen.
+
+Die Datenbank muss verhindern, dass parallele Anfragen denselben Einmal-Code unterschiedlichen Leserinnen zuordnen.
+
+Ein eindeutiger Constraint auf access_code_id und reader_id allein reicht dafür nicht aus.
+
+Die Implementierung muss eine geeignete atomare Sperr- beziehungsweise Vergaberegel verwenden.
+
+## 6.6 Mehrfach verwendbare Codes
+
+Bei mehrfach verwendbaren Codes muss dokumentiert werden:
+
+- Maximale Anzahl unterschiedlicher Leserinnen.
+- Ob eine Leserin denselben Code mehrfach eingeben darf.
+- Ob erneute Eingaben das Kontingent beeinflussen.
+- Wie parallele Einlösungen behandelt werden.
+
+Eine erneute Eingabe durch dieselbe berechtigte Leserin darf nicht automatisch eine neue Einlösung erzeugen.
+
+## 6.7 Rate-Limits
+
+Mindestens:
+
+- Fünf Fehlversuche pro Sitzung.
+- Anschließend 60 Sekunden Abkühlzeit.
+
+Zusätzlich muss ein Schutz gegen Umgehung durch neue Sitzungen vorgesehen werden.
+
+Die Sicherheitsprüfung muss die Wirksamkeit nachweisen.
+
+---
+
+# 7. STIMMUNGSAUSWAHL UND VARIANTEN
+
+## 7.1 Grundsatz
+
+Die Leserin wählt genau sechs unterschiedliche Begriffe.
+
+Die Auswahl bestimmt ausschließlich, welche bereits vorhandene Storyvariante geladen wird.
+
+Es erfolgt keine dynamische Veränderung des Textes.
+
+## 7.2 Redaktionelle Zuordnung
+
+Der Story-Agent erstellt:
+
+- Begriffslisten
+- Begriffs-IDs
+- Zuordnungsregeln
+- Variantenreferenzen
+- Prioritäten
+- Standardvarianten
+
+Diese Daten müssen vor der Freigabe überprüft werden.
+
+## 7.3 Variantenprüfung
+
+Nur veröffentlichte Varianten dürfen ausgeliefert werden.
+
+Eine Variante muss zur richtigen Geschichte gehören.
+
+Die Standardvariante muss ebenfalls zur richtigen Geschichte gehören.
+
+## 7.4 Reproduzierbarkeit
+
+Dieselbe Auswahl muss bei unveränderten Regeln zur selben Variante führen.
+
+Änderungen an Zuordnungsregeln müssen versioniert und dokumentiert werden.
+
+Bereits begonnene Geschichten dürfen durch spätere Regeländerungen nicht unbemerkt eine andere Variante erhalten.
+
+---
+
+# 8. STORYREADER UND WIEDERAUFNAHME
+
+## 8.1 Kapitelstruktur
+
+Die Geschichte wird aus story_sections geladen.
+
+Jeder Abschnitt besitzt eine eindeutige Position.
+
+Die Reihenfolge muss datenbankseitig eindeutig abgesichert werden.
+
+## 8.2 Navigation
+
+- Vorwärts
+- Rückwärts
+- Abschnittswechsel
+- Wiederaufnahme
+- Abschluss
+
+## 8.3 Fortschrittsspeicherung
+
+Die Speicherung muss serverseitig bestätigt werden.
+
+Bei Fehlern:
+
+- Verständliche Meldung anzeigen.
+- Erneuten Speicherversuch ermöglichen.
+- Keine falsche Erfolgsmeldung ausgeben.
+
+## 8.4 Fortschrittskonflikte
+
+Wenn mehrere Sitzungen derselben Leserin aktiv sind, muss eine Konflikterkennung erfolgen.
+
+Verwende eine Revisionsnummer je Fortschrittsdatensatz.
+
+Ein Schreibvorgang darf nur erfolgreich sein, wenn die erwartete Revision noch aktuell ist.
+
+Bei Konflikten muss der neueste Zustand geladen und eine nachvollziehbare Konfliktbehandlung durchgeführt werden.
+
+---
+
+# 9. SITZUNGEN UND IDENTITÄTSWIEDERHERSTELLUNG
+
+## 9.1 Identitätsmodell
+
+Unterscheide strikt:
+
+1. Leserinnenidentität.
+2. Sitzung.
+3. Geschichtenberechtigung.
+4. Lesefortschritt.
+
+## 9.2 Sitzungsdauer
+
+Bei eigener Sitzungsverwaltung gelten folgende Standardwerte:
+
+- Inaktivitätsgrenze: 30 Tage.
+- Absolute Höchstlebensdauer: 90 Tage.
+- Verlängerung bei gültiger Aktivität.
+- Keine Verlängerung über die absolute Höchstlebensdauer hinaus.
+
+Bei Supabase Auth müssen die tatsächlich verfügbaren Mechanismen dokumentiert und mit diesen Anforderungen abgeglichen werden.
+
+## 9.3 Sitzungstoken
+
+Bei eigener Sitzungsverwaltung:
+
+- Kryptografisch sichere Erzeugung.
+- Mindestens 128 Bit Entropie.
+- Ausschließlich gehashte Speicherung in der Datenbank.
+- Kein Token in Logs.
+- Keine Tokenübertragung über URL-Parameter.
+- Geeignete Tokenrotation.
+- Serverseitiger Widerruf.
+
+## 9.4 Wiederherstellungsschlüssel
+
+Ein Wiederherstellungsschlüssel muss:
+
+- Kryptografisch sicher erzeugt werden.
+- Einmalig angezeigt werden.
+- Ausschließlich gehasht gespeichert werden.
+- Eine definierte Gültigkeit besitzen.
+- Nach erfolgreicher Verwendung entwertet werden.
+- Gegen automatisierte Versuche geschützt sein.
+
+## 9.5 Vollständiger Wiederherstellungszyklus
+
+1. Nach der ersten erfolgreichen Freischaltung Wiederherstellungsschlüssel anbieten.
+2. Schlüssel sicher erzeugen.
+3. Schlüssel einmalig anzeigen.
+4. Sichere Aufbewahrung erläutern.
+5. Hash serverseitig speichern.
+6. Bei Wiederherstellung Schlüssel prüfen.
+7. Bestehende Leserinnenidentität ermitteln.
+8. Neue Sitzung erstellen.
+9. Bisherigen Schlüssel entwerten.
+10. Neuen Wiederherstellungsschlüssel ausgeben.
+11. Berechtigungen und Fortschritt laden.
+
+Die Ausgabe eines neuen Wiederherstellungsschlüssels ist Bestandteil des regulären Wiederherstellungsablaufs.
+
+## 9.6 Verlust des Wiederherstellungsschlüssels
+
+Ohne gültige Sitzung oder anderen sicheren Identitätsnachweis darf keine bestehende Leserinnenidentität übernommen werden.
+
+Ein bereits eingelöster Zugangscode ersetzt keinen verlorenen Wiederherstellungsschlüssel.
+
+## 9.7 Dauerhafter Lesefortschritt
+
+Der Ablauf einer Sitzung darf den gespeicherten Lesefortschritt nicht löschen.
+
+Fortschrittsdaten dürfen nur gemäß den festgelegten Aufbewahrungs- und Löschregeln entfernt werden.
+
+---
+
+# 10. ORIGINALGESCHICHTE UND STORYVARIANTEN
+
+## 10.1 Originaldatei
+
+Storynew.txt ist unverändert zu erhalten.
+
+Erstelle vor der Bearbeitung eine Sicherung und dokumentiere den Dateihash.
+
+## 10.2 Aufbereitung
+
+Unterscheide:
+
+- Erzähltext
+- Dialoge
+- Szenen
+- Schreibanweisungen
+- KI-Kommentare
+- Kapitelgrenzen
+
+Schreibanweisungen dürfen nicht versehentlich veröffentlicht werden.
+
+Erstelle eine Konkordanzliste zwischen Originaldatei und Datenbankfassung.
+
+## 10.3 Varianten
+
+Prüfe, ob drei getrennte Ausführungen vorhanden sind.
+
+Vorhandene Varianten übernehmen.
+
+Fehlende Varianten dokumentieren.
+
+Bis zu sechs Varianten pro Geschichte unterstützen.
+
+Keine fehlenden Varianten automatisch erzeugen.
+
+## 10.4 Intensitätsstufen
+
+Es gelten fünf Intensitätsstufen:
+
+1. Glimpse / Behind Closed Doors
+2. Sensual / Warm
+3. Steamy / Open Door
+4. Spicy / Explicit
+5. Erotica / Scorching
+
+Mehrere Varianten dürfen derselben Intensitätsstufe zugeordnet werden.
+
+Keine sechste Intensitätsstufe erfinden.
+
+---
+
+# 11. ALTE KOMPONENTEN ENTFERNEN
+
+Entferne aus dem aktiven Ablauf:
+
+- Dynamische Storyentwicklung
+- Gewichtungslogik
+- Fragmentbasierte Storyveränderung
+- Memory-basierte Veränderungen
+- Echo-basierte Veränderungen
+- KI-generierte Fortsetzungen
+- QR-Code-Reader
+- QR-Code-Scanner
+- Kamerazugriff
+- QR-Code-Erkennung
+- QR-Code-Validierung
+- QR-Code-Generierung
+- QR-Code-Simulationen
+- QR-spezifische Bibliotheken
+
+Sichere vorher vorhandene Daten.
+
+Dokumentiere entfernte Dateien und Funktionen.
+
+Unabhängig benötigte Komponenten dürfen nicht beschädigt werden.
+
+---
+
+# 12. DATENBANKARCHITEKTUR
+
+Erstelle versionierte Migrationen.
+
+Prüfe zunächst die vorhandenen Tabellen.
+
+Vermeide unnötige doppelte Tabellen.
+
+Die folgenden logischen Datenmodelle sind verbindlich.
+
+## 12.1 readers
+
+- id
+- created_at
+- updated_at
+- pseudonym
+- language
+- status
+- completed_story_count
+- contribution_unlocked_at
+
+## 12.2 sessions
+
+- id
+- reader_id
+- session_token_hash
+- created_at
+- last_activity_at
+- expires_at
+- absolute_expires_at
+- revoked_at
+- browser_family
+- device_category
+- screen_width
+- screen_height
+- language
+- current_route
+- is_active
+
+Bei Verwendung von Supabase Auth dürfen bestehende Authentifizierungsstrukturen genutzt werden.
+
+Eine zusätzliche Sitzungstabelle ist nur erforderlich, wenn sie einen dokumentierten technischen Zweck erfüllt.
+
+## 12.3 stories
+
+- id
+- title_de
+- title_en
+- teaser_de
+- teaser_en
+- description
+- epoch
+- language
+- source_reference
+- default_variant_id
+- status
+- created_at
+- updated_at
+- published_at
+
+## 12.4 story_variants
+
+- id
+- story_id
+- variant_number
+- intensity_level
+- title
+- language
+- status
+- version
+- created_at
+- updated_at
+
+## 12.5 story_sections
+
+- id
+- variant_id
+- chapter_number
+- section_number
+- content
+- sort_order
+
+Die Tabelle story_sections ist die verbindliche Quelle für die eigentlichen Erzähltexte.
+
+## 12.6 access_codes
+
+- id
+- code_hash
+- story_id
+- status
+- created_at
+- expires_at
+- max_uses
+- used_count
+- last_used_at
+
+Der administrative Status darf nicht mit dem aus den Einlösungen abgeleiteten Nutzungszustand verwechselt werden.
+
+## 12.7 code_redemptions
+
+- id
+- access_code_id
+- reader_id
+- story_id
+- redeemed_at
+
+## 12.8 code_attempts
+
+- id
+- session_id
+- attempted_at
+- success
+
+## 12.9 reader_story_access
+
+- id
+- reader_id
+- story_id
+- access_source
+- access_code_id
+- granted_at
+- expires_at
+- status
+
+### Dauerhafte Berechtigungen
+
+Regulär eingelöste Buchseiten gewähren standardmäßig eine dauerhafte Geschichtenberechtigung.
+
+Für diese Berechtigungen bleibt expires_at leer.
+
+### Zeitlich begrenzte Berechtigungen
+
+Sonderfreischaltungen dürfen ein Ablaufdatum besitzen.
+
+Nach Ablauf darf eine Berechtigung nicht allein durch einen alten Zugangscode wiederhergestellt werden.
+
+## 12.10 mood_words
+
+- id
+- story_id
+- word_de
+- word_en
+- category
+- sort_order
+- is_active
+
+## 12.11 selection_rules
+
+- id
+- story_id
+- variant_id
+- required_word_ids
+- match_mode
+- priority
+- version
+- is_active
+- created_at
+- updated_at
+
+## 12.12 mood_selections
+
+- id
+- reader_id
+- story_id
+- selected_word_ids
+- selected_variant_id
+- selection_rule_id
+- selection_rule_version
+- created_at
+
+## 12.13 reading_progress
+
+- id
+- reader_id
+- story_id
+- variant_id
+- current_chapter
+- current_section
+- position
+- revision
+- started_at
+- last_read_at
+- updated_at
+- completed_at
+- status
+
+## 12.14 audio_variants
+
+- id
+- variant_id
+- language
+- audio_storage_path
+- duration_seconds
+- status
+- created_at
+
+## 12.15 submissions
+
+- id
+- reader_id
+- title
+- content
+- pseudonym
+- epoch
+- language
+- consent_status
+- consent_recorded_at
+- consent_version
+- rights_confirmation
+- rights_recorded_at
+- editorial_status
+- editorial_notes
+- submitted_at
+- reviewed_at
+- approved_at
+
+## 12.16 unlocks
+
+- id
+- reader_id
+- source_submission_id
+- unlock_type
+- granted_story_count
+- remaining_story_count
+- granted_at
+- expires_at
+- status
+
+### Belohnungsansprüche
+
+Unterscheide:
+
+- Anspruch gewährt
+- Teilweise eingelöst
+- Vollständig eingelöst
+- Abgelaufen, sofern eine Ablaufregel ausdrücklich vorgesehen ist
+- Widerrufen, sofern eine rechtmäßige Widerrufsgrundlage besteht
+
+Ein Anspruch auf drei Geschichten bleibt bestehen, wenn aktuell nicht genügend veröffentlichte Geschichten verfügbar sind.
+
+Die tatsächliche Einlösung reduziert remaining_story_count.
+
+Die Vergabe und Einlösung müssen transaktionssicher erfolgen.
+
+## 12.17 editorial_reviews
+
+- id
+- submission_id
+- editor_id
+- previous_status
+- new_status
+- notes
+- changed_at
+
+## 12.18 technical_events
+
+- id
+- session_id
+- event_type
+- route
+- created_at
+- error_code
+- technical_details
+
+## 12.19 recovery_tokens
+
+- id
+- reader_id
+- token_hash
+- created_at
+- expires_at
+- used_at
+- revoked_at
+
+## 12.20 Datenbankintegrität
+
+Implementiere:
+
+- Primärschlüssel
+- Fremdschlüssel
+- Eindeutige Constraints
+- Check-Constraints
+- Geeignete Indizes
+- Transaktionen
+- RLS
+
+Besonders sicherzustellen:
+
+1. Einmal-Codes können nicht mehrfach erstmalig eingelöst werden.
+2. Varianten gehören zur richtigen Geschichte.
+3. Standardvarianten gehören zur richtigen Geschichte.
+4. Stimmungsauswahlen enthalten genau sechs unterschiedliche Begriffe.
+5. Begriffe gehören zur richtigen Geschichte.
+6. Freischaltungen werden nicht doppelt vergeben.
+7. Abschlusszählungen sind nicht manipulierbar.
+8. Redaktionelle Daten sind geschützt.
+9. Fortschrittsdaten können nicht fremden Leserinnen zugeordnet werden.
+10. Storyabschnitte besitzen eine eindeutige Reihenfolge.
+11. Fortschrittsrevisionen verhindern unbemerkte Überschreibungen.
+
+## 12.21 Besondere Constraints
+
+### reading_progress
+
+Eine eindeutige Zuordnung je Leserinnen-ID und Geschichten-ID.
+
+Wenn mehrere Variantenhistorien benötigt werden, müssen diese in einer getrennten Historientabelle verwaltet werden.
+
+### code_redemptions
+
+Doppelte Einlösungen derselben Kombination aus Code und Leserin verhindern.
+
+Für Einmal-Codes zusätzlich die erstmalige Vergabe an mehr als eine Leserin transaktionssicher ausschließen.
+
+### mood_selections
+
+Genau sechs unterschiedliche Begriffs-IDs verlangen.
+
+Die Zugehörigkeit aller Begriffe zur Geschichte serverseitig prüfen.
+
+### stories.default_variant_id
+
+Die Standardvariante muss zur jeweiligen Geschichte gehören.
+
+### story_sections
+
+Die Kombination aus Varianten-ID und Sortierreihenfolge muss eindeutig sein.
+
+### unlocks
+
+Belohnungen müssen eindeutig auf ihre auslösende Einreichung beziehungsweise Berechtigungsquelle zurückgeführt werden können.
+
+Doppelte Vergabe derselben Belohnung ist zu verhindern.
+
+## 12.22 Tabellenbezogene RLS-Regeln
+
+Erstelle für jede Tabelle eine dokumentierte Berechtigungsmatrix.
+
+### Öffentlich lesbare Daten
+
+Nur ausdrücklich veröffentlichte:
+
+- Geschichten
+- Storyvarianten
+- Storyabschnitte
+- Freigegebene Stimmungsbegriffe
+
+Die tatsächliche Textauslieferung muss zusätzlich die erforderliche Geschichtenberechtigung prüfen.
+
+### Leserinnenbezogene Daten
+
+Nur die jeweils berechtigte Leserin darf ihre eigenen Daten abrufen beziehungsweise über geschützte Funktionen verändern:
+
+- Sitzungen
+- Lesefortschritt
+- Stimmungsauswahl
+- Geschichtenberechtigungen
+- Einreichungen
+- Freischaltungsansprüche
+
+### Nicht öffentlich zugängliche Daten
+
+- Zugangscode-Hashes
+- Einlösungsprotokolle
+- Wiederherstellungstoken
+- Redaktionelle Notizen
+- Administrative Daten
+- Sensible technische Ereignisse
+
+### Administrative Zugriffe
+
+Redaktionelle Funktionen benötigen eine getrennte administrative Autorisierung.
+
+### Sicherheitsnachweis
+
+Der Sicherheitsagent muss prüfen, dass eine Leserin keine fremden Sitzungen, Fortschritte, Einreichungen oder Freischaltungen lesen beziehungsweise verändern kann.
+
+---
+
+# 13. VERABSCHIEDUNG UND HÖRSPIELE
+
+Nach Abschluss einer Geschichte:
+
+1. Abschluss serverseitig speichern.
+2. Unterschiedliche abgeschlossene Geschichten zählen.
+3. Verabschiedungsseite anzeigen.
+4. MP3-Verfügbarkeit prüfen.
+5. Vorhandene MP3 zum Download anbieten.
+6. Weitere Geschichten ermöglichen.
+7. Einreichungsberechtigung prüfen.
+
+Die MP3 muss zur gelesenen Variante gehören.
+
+Nicht vorhandene Audiodateien dürfen nicht durch funktionslose Downloads ersetzt werden.
+
+Die spätere Audioerstellung ist nicht Bestandteil dieses Entwicklungsauftrags.
+
+---
+
+# 14. EIGENE GESCHICHTE UND REDAKTION
+
+## 14.1 Freischaltung
+
+Nach drei unterschiedlichen abgeschlossenen Geschichten.
+
+## 14.2 Formular
+
+Pflichtfelder:
+
+- Titel: 1 bis 120 Zeichen.
+- Geschichte: 500 bis 30.000 Zeichen.
+- Einwilligung zur Bearbeitung.
+- Bestätigung der Veröffentlichungsrechte.
+
+Optional:
+
+- Pseudonym
+- Epoche
+- Themen
+- Stimmungsbegriffe
+
+## 14.3 Sicherheit
+
+- Serverseitige Validierung.
+- Maximal drei Einreichungen pro 24 Stunden.
+- Schutz vor doppelter Übermittlung.
+- Geschützte Speicherung.
+- Keine automatische Veröffentlichung.
+
+## 14.4 Redaktion
+
+Redaktionelle Bearbeitung ausschließlich über geschützte administrative Funktionen.
+
+Die zulässigen Statusübergänge aus Abschnitt 5.7 sind verbindlich.
+
+## 14.5 Belohnung
+
+Nach redaktioneller Freigabe:
+
+- Anspruch auf drei zusätzliche Geschichten erzeugen.
+- Anspruch transaktionssicher speichern.
+- Doppelte Vergabe verhindern.
+- Anspruch dokumentieren.
+
+Die tatsächliche Freischaltung erfolgt ausschließlich für vorhandene, veröffentlichte Geschichten.
+
+Fehlende Inhalte dürfen nicht erfunden werden.
+
+---
+
+# 15. GITHUB UND VERSIONSKONTROLLE
+
+## 15.1 Initialisierung
+
+1. Git-Status prüfen.
+2. Historie sichern.
+3. Remote dokumentieren.
+4. GitHub-Verbindung konfigurieren.
+5. Entwicklungsbranch erstellen.
+6. Verbindung testen.
+
+## 15.2 Branch-Strategie
+
+Verwende eine nachvollziehbare Trennung zwischen:
+
+- Laufender Entwicklung
+- Geprüfter Integration
+- Freigegebenem Hauptstand
+
+Passe die konkrete Benennung an die vorhandene Repository-Struktur an.
+
+## 15.3 Interne Sicherung
+
+Ungeprüfte Zwischenstände dürfen auf isolierten Entwicklungsbranches gesichert werden.
+
+Sie dürfen nicht als freigegeben gelten.
+
+## 15.4 Freigabe
+
+Ein Teilschritt gilt erst als abgeschlossen, wenn:
+
+- Tests bestanden wurden.
+- Die Qualitätsbewertung mindestens 8/10 beträgt.
+- Sämtliche verpflichtenden Akzeptanzkriterien erfüllt sind.
+- Die Sicherheitsprüfung bestanden wurde.
+- Änderungen dokumentiert wurden.
+- Der freigegebene Stand gesichert wurde.
+
+## 15.5 GitHub-Push
+
+Bei vorhandener Verbindung:
+
+- Commit erstellen.
+- Push ausführen.
+- Erfolg prüfen.
+
+Ohne Verbindung:
+
+- Lokal committen.
+- Tag erstellen.
+- Blockade dokumentieren.
+
+Keine Force-Pushes.
+
+Keine Hard-Resets.
+
+Keine Zugangsdaten committen.
+
+## 15.6 Fortschritt und Commit-ID
+
+Da eine Commit-ID erst nach Erstellung des Commits bekannt ist, muss die Dokumentation in einer nachvollziehbaren Reihenfolge aktualisiert werden.
+
+Verwende:
+
+1. Prüfergebnisse dokumentieren.
+2. Freigegebenen Commit erstellen.
+3. Commit-ID erfassen.
+4. Fortschrittsindex aktualisieren.
+5. Dokumentationsänderung sichern.
+6. Remote-Status überprüfen.
+
+Der dokumentierte Commit muss eindeutig dem geprüften Entwicklungsstand zugeordnet werden können.
+
+---
+
+# 16. DATENBANKANBINDUNG ERSETZEN
+
+Die bestehende Supabase-Konfiguration wird kontrolliert ersetzt.
+
+Vorgehensweise:
+
+1. Bestehende Verbindung identifizieren.
+2. Konfiguration dokumentieren.
+3. Datenbank sichern.
+4. Relevante Daten exportieren.
+5. Neue Konfiguration vorbereiten.
+6. Migrationen ausführen.
+7. RLS konfigurieren.
+8. Edge Functions beziehungsweise RPC-Funktionen bereitstellen.
+9. Storydaten importieren.
+10. Datenbankzugriffe testen.
+11. Neue Verbindung aktivieren.
+12. Alte Verweise entfernen.
+
+Verwende .env.example für dokumentierte Konfigurationsparameter.
+
+Echte Geheimnisse dürfen nicht committet werden.
+
+Produktive Daten dürfen nicht ungesichert verloren gehen.
+
+---
+
+# 17. AUTOMATISCHE PROJEKTZERLEGUNG
+
+Der Koordinationsagent erstellt einen vollständigen Entwicklungsplan.
+
+Jeder Teilschritt enthält:
+
+- Aufgaben-ID
+- Beschreibung
+- Verantwortliche Agenten
+- Voraussetzungen
+- Abhängigkeiten
+- Betroffene Dateien
+- Erwartetes Ergebnis
+- Akzeptanzkriterien
+- Tests
+- Sicherheitsanforderungen
+- Sicherungspunkt
+
+Teilschritte müssen klein genug sein, um Fehler eindeutig zuordnen zu können.
+
+Unabhängige Teilschritte dürfen parallel bearbeitet werden.
+
+---
+
+# 18. VERBINDLICHE ENTWICKLUNGSPHASEN
+
+## Phase 1: Bestandsaufnahme
+
+Projekt analysieren und INVENTORY.md erstellen.
+
+## Phase 2: Git und GitHub
+
+Versionskontrolle sichern und konfigurieren.
+
+## Phase 3: Bereinigung
+
+Alte Story-Engine, Gewichtungen und QR-Funktionen entfernen.
+
+## Phase 4: Datenbank und Serverseite
+
+Schema, Migrationen, RLS, Sitzungen, Berechtigungen und API-Funktionen implementieren.
+
+## Phase 5: Storyintegration
+
+Originalgeschichte sichern und vorhandene Varianten importieren.
+
+## Phase 6: Siegel
+
+Sitzungsinitialisierung und Weiterleitung implementieren.
+
+## Phase 7: Intro
+
+Video beziehungsweise Ersatzinhalt integrieren.
+
+## Phase 8: Zugangscode
+
+Manuelle Eingabe und sichere Codeprüfung implementieren.
+
+## Phase 9: Stimmungsauswahl
+
+Sechs Begriffe und feste Variantenregeln implementieren.
+
+## Phase 10: Storyreader
+
+Lesen, Navigation und Fortschritt implementieren.
+
+## Phase 11: Verabschiedung
+
+Abschluss, MP3 und Freischaltung implementieren.
+
+## Phase 12: Eigene Geschichte
+
+Einreichung, Redaktion und Belohnung implementieren.
+
+## Phase 13: Integrationstest
+
+Vollständigen Ablauf und Fehlerfälle testen.
+
+## Phase 14: Abschluss
+
+Abnahme aus sauberem Klon, Sicherheitsprüfung und Abschlussbericht.
+
+---
+
+# 19. VERBINDLICHER ARBEITSZYKLUS
+
+Nach jedem Teilschritt:
+
+1. Implementierung abschließen.
+2. Funktionstests ausführen.
+3. Prüfagent aktivieren.
+4. Qualitätsbewertung vergeben.
+5. Bei weniger als 8/10 korrigieren.
+6. Bei mindestens 8/10 Sicherheitsagent aktivieren.
+7. Sicherheitsprobleme beheben.
+8. Erneut prüfen, falls erforderlich.
+9. Erfolgreichen Schritt versionskontrolliert sichern.
+10. PROGRESS.md aktualisieren.
+11. Nächsten Teilschritt bearbeiten.
+
+Ohne tatsächlich ausgeführte Tests darf maximal 7/10 vergeben werden.
+
+Nach drei erfolglosen Prüfzyklen wird der Teilschritt blockiert und dokumentiert.
+
+Ein blockierter Teilschritt darf nicht als abgeschlossen gelten.
+
+---
+
+# 20. VERBINDLICHE SICHERHEITSPRÜFUNG
+
+Prüfe:
+
+- XSS
+- Unsichere DOM-Manipulationen
+- Eingabevalidierung
+- CSRF
+- CORS
+- Authentifizierung
+- Autorisierung
+- RLS
+- Sitzungssicherheit
+- Zugangscode-Sicherheit
+- Recovery-Token
+- API-Sicherheit
+- Geheimnisverwaltung
+- Git-Historie
+- Datenschutz
+
+Keine Freigabe bei kritischen oder hohen Sicherheitsmängeln.
+
+## 20.1 Prüfverfahren
+
+Die Sicherheitsprüfung muss mindestens umfassen:
+
+1. Statische Codeanalyse.
+2. Prüfung relevanter Abhängigkeiten.
+3. Überprüfung der Berechtigungen.
+4. Tests unberechtigter Zugriffe.
+5. Prüfung der Datenbankregeln.
+6. Prüfung der Sitzungssicherheit.
+7. Prüfung sicherheitskritischer API-Endpunkte.
+
+## 20.2 Sicherheitsberichte
+
+Jeder Bericht enthält:
+
+- Geprüfte Komponenten
+- Ausgeführte Prüfungen
+- Gefundene Schwachstellen
+- Risikoeinstufung
+- Korrekturmaßnahmen
+- Verbleibende Risiken
+- Freigabeentscheidung
+
+## 20.3 Sicherheitsfreigabe
+
+Eine Freigabe ist nur zulässig, wenn:
+
+- Keine kritischen Schwachstellen offen sind.
+- Keine hohen Sicherheitsrisiken offen sind.
+- Relevante Tests bestanden wurden.
+- Keine Geheimnisse offengelegt werden.
+- Keine bekannten Sicherheitsregressionen bestehen.
+
+Mittlere und niedrige Risiken müssen dokumentiert und begründet akzeptiert oder behoben werden.
+
+---
+
+# 21. TESTDATEN UND ABNAHME
+
+## 21.1 Isolierte Testdaten
+
+Test-Fixtures dürfen ausschließlich in isolierten Testumgebungen verwendet werden.
+
+Sie dürfen:
+
+- Keine Originalgeschichten überschreiben.
+- Nicht produktiv veröffentlicht werden.
+- Keine produktiven Freischaltungen erzeugen.
+- Nicht über produktive APIs ausgeliefert werden.
+
+Test-Fixtures müssen eindeutig gekennzeichnet und reproduzierbar erzeugbar sein.
+
+## 21.2 Freischaltungstests
+
+Teste:
+
+1. Eine abgeschlossene Geschichte.
+2. Zwei unterschiedliche abgeschlossene Geschichten.
+3. Drei unterschiedliche abgeschlossene Geschichten.
+4. Mehrfaches Lesen derselben Geschichte.
+5. Manipulierte Client-Zähler.
+6. Wiederholte Abschlussmeldungen.
+7. Redaktionelle Freigabe.
+8. Wiederholte redaktionelle Freigabe.
+
+## 21.3 Negativtests
+
+Teste:
+
+- Ungültige Codes
+- Abgelaufene Codes
+- Fremd eingelöste Codes
+- Parallele Einlösungsversuche
+- Datenbankausfälle
+- Verbindungsunterbrechungen
+- Ungültige Sitzungen
+- Fehlende Varianten
+- Fehlende MP3-Dateien
+- Unberechtigte Zugriffe
+- Wiederholte Formularübermittlungen
+- Manipulierte Leserinnen-IDs
+- Ungültige Wiederherstellungsschlüssel
+- Abgelaufene Geschichtenberechtigungen
+- Konflikte bei paralleler Fortschrittsspeicherung
+- Wiederholte Belohnungseinlösung
+
+## 21.4 Teststatus
+
+Unterscheide:
+
+- Implementiert
+- Mit Testdaten geprüft
+- Mit realen Inhalten geprüft
+- Produktiv nutzbar
+- Nicht verfügbar
+- Blockiert
+
+Eine mit Testdaten geprüfte Funktion darf nicht automatisch als produktiv nutzbar bezeichnet werden.
+
+## 21.5 Technische Prototyp-Abnahme
+
+Die technische Prototyp-Abnahme prüft:
+
+- Vollständige Implementierung der Kernfunktionen.
+- Erfolgreiche Tests gegen eine echte Datenbank.
+- Vollständigen Ablauf mit isolierten Testdaten, sofern reale Inhalte fehlen.
+- Bestandene Sicherheitsprüfungen.
+- Start aus sauberem Klon.
+- Keine manuelle Code-Nacharbeit.
+
+## 21.6 Inhaltliche Produktivfreigabe
+
+Die inhaltliche Produktivfreigabe setzt zusätzlich voraus:
+
+- Tatsächlich vorhandene veröffentlichte Geschichten.
+- Freigegebene Storyvarianten.
+- Verfügbare Medien für alle als verfügbar beworbenen Funktionen.
+- Redaktionell geprüfte Inhalte.
+- Vollständige Datenschutz- und Betreiberinformationen.
+- Erfolgreiche Tests im vorgesehenen Produktivbetrieb.
+
+Eine bestandene technische Prototyp-Abnahme ist keine automatische Produktivfreigabe.
+
+---
+
+# 22. DESIGNUNABHÄNGIGE ARCHITEKTUR
+
+Das endgültige Design ist nicht Bestandteil dieser Phase.
+
+Der Prototyp muss jedoch modular aufgebaut sein.
+
+Trenne:
+
+- Geschäftslogik
+- Datenbankzugriffe
+- Navigation
+- Darstellung
+- Animationen
+
+Bereite folgende Bereiche vor:
+
+- Siegel
+- Intro
+- Buchöffnung
+- Code-Eingabe
+- Stimmungsbegriffe
+- Storyreader
+- Verabschiedung
+- Einreichungsformular
+
+## 22.1 Technische Design-Schnittstellen
+
+Jede Seite soll besitzen:
+
+- Eine klar abgegrenzte Darstellungskomponente.
+- Definierte Eingabedaten.
+- Definierte Zustände.
+- Definierte Benutzeraktionen.
+- Definierte Fehlerzustände.
+- Eine getrennte Stylestruktur.
+
+Die spätere Designphase darf die Geschäftslogik nicht grundlegend verändern müssen.
+
+## 22.2 Keine aufwendige Gestaltung
+
+Während der Prototypentwicklung:
+
+- Keine aufwendigen Animationen.
+- Keine unnötigen visuellen Effekte.
+- Keine umfangreiche Neugestaltung.
+- Keine dekorativen Arbeiten ohne funktionalen Nutzen.
+
+Die Benutzeroberfläche muss dennoch verständlich, bedienbar und auf Mobilgeräten nutzbar sein.
+
+---
+
+# 23. FORTSCHRITT UND WIEDERAUFNAHME
+
+Verwende:
+
+- INVENTORY.md
+- PROGRESS.md
+- BLOCKED_ITEMS.md
+- ARCHITECTURE.md
+- Testberichte
+- Sicherheitsberichte
+- Abschlussbericht
+
+Dokumentiere pro Teilschritt:
+
+- Aufgaben-ID
+- Status
+- Verantwortliche Agenten
+- Geänderte Dateien
+- Tests
+- Bewertung
+- Sicherheitsfreigabe
+- Fehler
+- Korrekturen
+- Commit-ID
+- Push-Status
+- Nächsten Schritt
+
+## 23.1 Unterbrechung
+
+Bei Unterbrechung:
+
+1. PROGRESS.md lesen.
+2. BLOCKED_ITEMS.md lesen.
+3. Git-Status prüfen.
+4. Ungesicherte Änderungen zuordnen.
+5. Letzten bestätigten Stand ermitteln.
+6. Arbeit nachvollziehbar fortsetzen.
+
+## 23.2 Automatische Fortsetzung
+
+Die Arbeit soll innerhalb der verfügbaren Agentenumgebung ohne unnötige manuelle Eingriffe fortgesetzt werden.
+
+Eine automatische Wiederaufnahme außerhalb einer aktiven Agentensitzung darf nur vorausgesetzt werden, wenn die Entwicklungsumgebung diese Funktion tatsächlich bereitstellt.
+
+---
+
+# 24. VERBINDLICHE ABSCHLUSSKRITERIEN
+
+Der technische Prototyp gilt als erfolgreich, wenn:
+
+1. Bestehende Codebasis weiterentwickelt wurde.
+2. Git und GitHub konfiguriert beziehungsweise eine Remote-Blockade dokumentiert wurde.
+3. Datenbankanbindung funktionsfähig ist.
+4. Originalgeschichte erhalten wurde.
+5. Vorhandene Varianten importiert wurden.
+6. Alte Story-Engine entfernt wurde.
+7. Gewichtungslogik entfernt wurde.
+8. QR-Funktionen entfernt wurden.
+9. Sichere Sitzungsverwaltung vorhanden ist.
+10. Sichere Wiederherstellung vorhanden ist.
+11. Lesefortschritt unabhängig von der Sitzung gespeichert wird.
+12. Manuelle Zugangscode-Eingabe funktioniert.
+13. Einmal-Codes sicher verwaltet werden.
+14. Stimmungsauswahl funktioniert.
+15. Variantenwahl deterministisch und versioniert ist.
+16. Storyreader vollständig funktioniert.
+17. Wiederaufnahme funktioniert.
+18. Verabschiedungsseite funktioniert.
+19. Vorhandene MP3-Dateien korrekt angeboten werden.
+20. Freischaltung nach drei Geschichten funktioniert.
+21. Einreichung eigener Geschichten möglich ist.
+22. Redaktionelle Freigaben geschützt sind.
+23. Belohnungen gegen doppelte Vergabe geschützt sind.
+24. Testdaten isoliert sind.
+25. Kernfunktionen getestet wurden.
+26. Qualitätsbewertung jedes freigegebenen Schritts mindestens 8/10 beträgt.
+27. Sicherheitsprüfung jedes freigegebenen Schritts bestanden wurde.
+28. Abgeschlossene Schritte versionskontrolliert gesichert wurden.
+29. Vollständiger End-to-End-Test bestanden wurde.
+30. Abnahme aus sauberem Klon bestanden wurde.
+31. Architektur für Designintegration vorbereitet ist.
+32. Technische Dokumentation vollständig ist.
+33. Keine kritischen oder hohen Sicherheitsprobleme offen sind.
+34. Datenschutz- und Löschkonzept dokumentiert und geprüft ist.
+35. Keine Test-Fixtures in produktiven Datenbanken oder APIs vorhanden sind.
+
+## 24.1 Zusätzliche Abnahmeregel
+
+Der Abschlussbericht muss eindeutig zwischen folgenden Zuständen unterscheiden:
+
+- Technisch vollständig implementiert.
+- Mit isolierten Testdaten erfolgreich geprüft.
+- Mit realen Inhalten erfolgreich geprüft.
+- Produktiv nutzbar.
+- Wegen fehlender Inhalte oder externer Voraussetzungen blockiert.
+
+Ein vollständiger technischer Prototyp darf nicht mit einer vollständig redaktionell bestückten Plattform gleichgesetzt werden.
+
+---
+
+# 25. VERBINDLICHE STARTANWEISUNG
+
+Beginne mit Phase 1.
+
+Analysiere das bestehende Projekt vollständig.
+
+Erstelle INVENTORY.md.
+
+Erstelle ARCHITECTURE.md mit der verbindlichen Authentifizierungs- und Serverarchitektur.
+
+Erstelle anschließend einen priorisierten Entwicklungsplan.
+
+Zerlege das Gesamtprojekt in sinnvolle Teilschritte.
+
+Wähle geeignete Agenten.
+
+Beauftrage diese Agenten mit der Umsetzung.
+
+Nach jedem Teilschritt:
+
+1. Qualitätsprüfung durchführen.
+2. Bei weniger als 8/10 Punkten korrigieren.
+3. Bei mindestens 8/10 Punkten Sicherheitsprüfung durchführen.
+4. Sicherheitsprobleme beheben.
+5. Erneut prüfen, falls erforderlich.
+6. Erfolgreichen Schritt versionskontrolliert sichern.
+7. Fortschritt dokumentieren.
+8. Nächsten Teilschritt bearbeiten.
+
+Arbeite alle Entwicklungsphasen bis zur vollständigen Fertigstellung des Prototyps ab.
+
+## Unveränderliche Grundregeln
+
+- Kein unnötiger Neustart.
+- Keine eigenmächtigen Änderungen an Storynew.txt.
+- Keine dynamische Storygenerierung.
+- Keine alte Gewichtungslogik.
+- Keine QR-Code-Scanner.
+- Keine erfundenen Geschichten.
+- Keine vorgetäuschten Funktionen.
+- Keine ungeprüften Freigaben.
+- Keine offengelegten Zugangsdaten.
+- Keine produktiven Testdaten.
+- Keine aufwendige Designentwicklung.
+- Keine GitHub-Freigabe ohne Qualitäts- und Sicherheitsprüfung.
+- Keine unberechtigte Übernahme bestehender Leserinnenidentitäten.
+- Keine Löschung gespeicherter Lesefortschritte allein aufgrund eines Sitzungsablaufs.
+- Keine produktive Freigabe ohne tatsächlich ausgeführte Tests.
+
+**Das verbindliche Endziel ist ein vollständiger, sicherer, datenbankgestützter und funktionsfähiger Prototyp von „Buch der Begierde“, der anschließend Seite für Seite professionell gestaltet werden kann.**

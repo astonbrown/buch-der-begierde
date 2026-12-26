@@ -1,0 +1,16 @@
+Google-Fonts-latin-Subset, abgerufen am 2026-12-12
+css2-URL: https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..600;1,300..500&family=Cinzel:wght@400..700&family=JetBrains+Mono:wght@300..500&family=Imperial+Script&display=swap
+
+cinzel-normal-400-700-latin.woff2  25904 bytes
+cormorant-garamond-italic-300-500-latin.woff2  39260 bytes
+cormorant-garamond-normal-300-600-latin.woff2  37640 bytes
+imperial-script-normal-400-latin.woff2  36100 bytes
+jetbrains-mono-normal-300-500-latin.woff2  40404 bytes
+
+
+latin-ext-Subset (Schritt 3, Review-1-Korrektur):
+cinzel-normal-400-700-latin-ext.woff2  14540 bytes
+cormorant-garamond-italic-300-500-latin-ext.woff2  34392 bytes
+cormorant-garamond-normal-300-600-latin-ext.woff2  33736 bytes
+imperial-script-normal-400-latin-ext.woff2  32372 bytes
+jetbrains-mono-normal-300-500-latin-ext.woff2  15196 bytes
