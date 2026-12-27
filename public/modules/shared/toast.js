@@ -1,9 +1,10 @@
 /**
- * toast.js — Toast-Benachrichtigungssystem
+ * SH-002 ToastSystem (modules/shared/toast.js)
+ * Ex toast.js — Toast-Benachrichtigungssystem.
  * Zeigt temporäre Benachrichtigungen oben rechts an.
  */
 
-import { CONFIG } from './config.js';
+import { CONFIG } from '../data/config.service.js';
 
 /**
  * Zeigt eine Toast-Benachrichtigung an.

@@ -1,10 +1,11 @@
 /**
- * atmosphere.js — Atmosphärische Effekte
+ * ANI-001 AtmosphereEffects (modules/animation/atmosphere-effects.js)
+ * Ex atmosphere.js — Atmosphärische Effekte.
  * Erzeugt Partikel und stellt sicher, dass Grain-Overlay und
  * Atmosphäre-Container im DOM existieren.
  */
 
-import { CONFIG } from './config.js';
+import { CONFIG } from '../data/config.service.js';
 
 /**
  * Erzeugt schwebende Goldpartikel im angegebenen Container.

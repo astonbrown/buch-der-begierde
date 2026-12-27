@@ -1,76 +1,28 @@
 /**
- * app-analyse.js — Entry-Point für analyse.html
+ * APP-002 AnalyzeFlow (modules/app/analyse.js)
  *
- * Geräteanalyse-Seite. Sammelt Browser-, Display-, Performance- und
- * Verbindungsdaten und zeigt sie in Karten an.
+ * Seiten-Glue der Geräteanalyse-Seite (public/analyse.html).
+ * Ersetzt das frühere public/js/app-analyse.js. Die eigentlichen
+ * Analyse-Funktionen (reine Datensammlung) liegen in
+ * FUN-001 DeviceAnalyzer; diese Datei verdrahtet nur DOM,
+ * Buttons und Datenquellen:
+ *   - FUN-001 DeviceAnalyzer      (Browser-/Display-/Leistung/-APIs)
+ *   - ANI-001 AtmosphereEffects   (Partikel, Fade-In)
+ *   - SH-002 ToastSystem          (Benachrichtigungen)
+ *   - SH-003 SiteNavigation       (setDbStatus)
+ *   - DAT-002 SupabaseDataService (DB-Test)
+ *   - DAT-005 OllamaService       (Ollama-Test)
+ *   - VIS-007/008 SiteHeader/Footer (optional, falls Platzhalter im DOM)
  */
 
-import { createParticles, initFadeInObserver } from './atmosphere.js';
-import { showToast } from './toast.js';
-import { setDbStatus } from './navigation.js';
-import DB from './db.js';
-import { createOllamaConfig, testOllamaConnection } from './config.js';
-
-/* ------------------------------------------------------------------
-   Analyse-Funktionen — sammeln Geräte-Informationen
-   ------------------------------------------------------------------ */
-
-function _analyzeBrowser() {
-    const ua = navigator.userAgent;
-    let browser = 'Unbekannt';
-    if (/Edg/.test(ua)) browser = 'Microsoft Edge';
-    else if (/Chrome/.test(ua)) browser = 'Google Chrome';
-    else if (/Firefox/.test(ua)) browser = 'Mozilla Firefox';
-    else if (/Safari/.test(ua)) browser = 'Apple Safari';
-
-    let os = 'Unbekannt';
-    if (/Windows/.test(ua)) os = 'Windows';
-    else if (/Mac/.test(ua)) os = 'macOS';
-    else if (/Linux/.test(ua)) os = 'Linux';
-    else if (/Android/.test(ua)) os = 'Android';
-    else if (/iPhone|iPad/.test(ua)) os = 'iOS';
-
-    return {
-        browser,
-        os,
-        language: navigator.language || '—',
-        cookieEnabled: navigator.cookieEnabled ? 'Ja' : 'Nein',
-        online: navigator.onLine ? 'Online' : 'Offline'
-    };
-}
-
-function _analyzeDisplay() {
-    return {
-        resolution: `${window.screen.width} × ${window.screen.height}`,
-        viewport: `${window.innerWidth} × ${window.innerHeight}`,
-        colorDepth: `${window.screen.colorDepth} Bit`,
-        pixelRatio: (window.devicePixelRatio || 1).toFixed(2),
-        orientation: window.matchMedia('(orientation: portrait)').matches ? 'Hochformat' : 'Querformat'
-    };
-}
-
-function _analyzePerformance() {
-    const cores = navigator.hardwareConcurrency || '—';
-    const memory = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'n.v.';
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
-    return {
-        cores: cores.toString(),
-        memory,
-        connectionType: connection ? (connection.effectiveType || '—').toUpperCase() : 'n.v.',
-        downlink: connection ? (connection.downlink || '—') + ' Mbps' : 'n.v.'
-    };
-}
-
-function _analyzeFeatures() {
-    return {
-        webgl: (() => { try { return !!window.WebGLRenderingContext; } catch { return false; } })() ? 'Verfügbar' : 'Nicht verfügbar',
-        webSpeech: 'speechSynthesis' in window ? 'Verfügbar' : 'Nicht verfügbar',
-        mediaDevices: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'Verfügbar' : 'Nicht verfügbar',
-        serviceWorker: 'serviceWorker' in navigator ? 'Verfügbar' : 'Nicht verfügbar',
-        localStorage: (() => { try { return !!window.localStorage; } catch { return false; } })() ? 'Verfügbar' : 'Nicht verfügbar'
-    };
-}
+import { createParticles, initFadeInObserver } from '../animation/atmosphere-effects.js';
+import { showToast } from '../shared/toast.js';
+import { setDbStatus } from '../shared/navigation.js';
+import DB from '../data/supabase.service.js';
+import { createOllamaConfig, testOllamaConnection } from '../data/ollama.service.js';
+import {
+    analyzeBrowser, analyzeDisplay, analyzePerformance, analyzeFeatures,
+} from '../functional/device-analyzer.js';
 
 /* ------------------------------------------------------------------
    Renderer — schreibt Werte in die DOM-Elemente
@@ -112,7 +64,7 @@ function _renderFeatures(d) {
     _setValue('anaMediaDevices', d.mediaDevices);
     _setValue('anaServiceWorker', d.serviceWorker);
     _setValue('anaLocalStorage', d.localStorage);
-    
+
     // Count available features for summary
     const featureCount = Object.values(d).filter(f => f === 'Verfügbar').length;
     _setValue('sumFeatures', featureCount + '/5');
@@ -127,6 +79,10 @@ function _setOllamaStatus(message, ok) {
 
 /* ------------------------------------------------------------------
    Init
+
+   Hinweis: analyse.html behält sein statisches Header-/Footer-Markup
+   (visuelle 1:1-Äquivalenz). Die Komponenten VIS-007 SiteHeader und
+   VIS-008 SiteFooter stehen in der Bibliothek für zukünftige Seiten.
    ------------------------------------------------------------------ */
 
 async function initAnalyse() {
@@ -134,10 +90,10 @@ async function initAnalyse() {
     initFadeInObserver();
 
     // Daten sammeln & rendern
-    _renderBrowser(_analyzeBrowser());
-    _renderDisplay(_analyzeDisplay());
-    _renderPerformance(_analyzePerformance());
-    _renderFeatures(_analyzeFeatures());
+    _renderBrowser(analyzeBrowser());
+    _renderDisplay(analyzeDisplay());
+    _renderPerformance(analyzePerformance());
+    _renderFeatures(analyzeFeatures());
 
     // DB-Status testen
     const dbTest = document.getElementById('dbTestBtn');

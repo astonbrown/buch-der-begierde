@@ -1,5 +1,6 @@
 /* ===================================================================
- * js/i18n.js — T8: i18n DE/EN (build-frei, self-initialisierend)
+ * SH-001 I18nSystem (modules/shared/i18n.js) — T8: i18n DE/EN
+ * (build-frei, self-initialisierend)
  *
  * Architekturentscheidung 2026-12-20: build-freies Sprachmodell
  * (ES-Modul + data-i18n-Attribute), passend zur verbindlichen
@@ -23,7 +24,7 @@
  * Stimmungswörter) bleiben Deutsch — siehe data/i18n.js.
  * =================================================================== */
 
-import { I18N } from '../data/i18n.js';
+import { I18N } from './i18n-dictionary.js';
 
 const LANG_KEY = 'bdb_lang';
 

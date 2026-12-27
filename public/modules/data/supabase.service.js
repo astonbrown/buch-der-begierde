@@ -1,11 +1,13 @@
 /**
- * db.js — Supabase Datenbank-Wrapper
+ * DAT-002 SupabaseDataService (modules/data/supabase.service.js)
+ * Ex db.js — Supabase Datenbank-Wrapper.
  * Abstrahiert alle DB-Operationen mit Graceful-Degradation.
  * Wenn Supabase nicht ladbar ist, fallen Funktionen auf Local fallback zurück.
  */
 
-import { CONFIG } from './config.js';
-import { setDbStatus } from './navigation.js';
+import { CONFIG } from '../data/config.service.js';
+import { setDbStatus } from '../shared/navigation.js';
+import { getOrCreateReaderId } from '../data/reader-identity.js';
 
 const DB = (() => {
     let _client = null;
@@ -49,19 +51,17 @@ const DB = (() => {
     function isConnected() { return _connected; }
     function getLeserinId() { return _leserinId; }
 
+    /**
+     * Leser-Cookie holen oder anlegen — delegiert an DAT-003
+     * ReaderIdentity (einheitliche Cookie-Logik für alle Seiten).
+     * ID-Strategie 'legacy' behält das bisherige db.js-Format
+     * (L_<ts36>_<rand>), Laufzeit bleibt CONFIG.COOKIE_EXPIRY_YEARS.
+     */
     function getOrCreateCookie() {
-        const name = CONFIG.COOKIE_NAME;
-        const cookies = document.cookie.split(';');
-        for (const raw of cookies) {
-            const c = raw.trim();
-            if (c.startsWith(name + '=')) return c.substring(name.length + 1);
-        }
-        const id = 'L_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 9);
-        const expiry = new Date();
-        expiry.setFullYear(expiry.getFullYear() + CONFIG.COOKIE_EXPIRY_YEARS);
-        const secureFlag = (typeof location !== 'undefined' && location.protocol === 'https:') ? ';Secure' : '';
-        document.cookie = name + '=' + id + ';expires=' + expiry.toUTCString() + ';path=/;SameSite=Lax' + secureFlag;
-        return id;
+        return getOrCreateReaderId({
+            strategy: 'legacy',
+            days: CONFIG.COOKIE_EXPIRY_YEARS * 365,
+        });
     }
 
     /**

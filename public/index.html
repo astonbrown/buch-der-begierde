@@ -4,29 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book of Desire — Einstieg</title>
-  <style>
-    :root { color-scheme: light dark; }
-    body {
-      font-family: Georgia, 'Times New Roman', serif;
-      display: flex; align-items: center; justify-content: center;
-      min-height: 100vh; margin: 0; padding: 1rem;
-      background: #faf7f2; color: #2b2b2b;
-    }
-    @media (prefers-color-scheme: dark) {
-      body { background: #1c1a17; color: #e8e2d8; }
-    }
-    main { max-width: 34rem; width: 100%; text-align: center; }
-    h1 { font-weight: normal; letter-spacing: .04em; }
-    #status { margin-top: 1.5rem; font-size: 1.25rem; min-height: 2em; }
-    #detail { margin-top: .75rem; font-size: .9rem; opacity: .75; word-break: break-word; }
-    .main-nav { margin-top: 2rem; }
-    .main-nav a {
-      color: inherit; text-decoration: none;
-      border: 1px solid currentColor; border-radius: 2rem;
-      padding: .5rem 1.5rem; opacity: .8;
-    }
-    .main-nav a:hover, .main-nav a:focus-visible { opacity: 1; }
-  </style>
+  <!-- VIS-009 EntryPageStyles: Seitenstyles der Einstiegsseite (Modulbibliothek) -->
+  <link rel="stylesheet" href="modules/visual/entry-page.css">
 </head>
 <body>
   <main>
@@ -38,88 +17,7 @@
     </nav>
   </main>
 
-  <script type="module">
-    import { loadConfig, CONFIG } from './js/config.js';
-
-    // --- Konstanten für den Eintrags-Zähler ------------------------------
-    const RPC = 'registriere_besuch';         // DB-Funktion (0002): zählt pro Aufruf atomar hoch
-    const COOKIE_NAME = CONFIG.COOKIE_NAME;   // gleiches Cookie wie db.js (bdb_cid) → eine Identität
-    const COOKIE_DAYS = 365;
-
-    const statusEl = document.getElementById('status');
-    const detailEl = document.getElementById('detail');
-
-    function showStatus(text, detail = '') {
-      statusEl.textContent = text;
-      detailEl.textContent = detail;
-    }
-
-    // --- Cookie lesen oder neu anlegen ----------------------------------
-    function getOrCreateReaderId() {
-      const match = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_NAME + '=([^;]*)'));
-      if (match && match[1]) return decodeURIComponent(match[1]);
-
-      const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-
-      const attrs = [
-        COOKIE_NAME + '=' + encodeURIComponent(id),
-        'path=/',
-        'max-age=' + (COOKIE_DAYS * 86400),
-        'SameSite=Lax',
-      ];
-      if (location.protocol === 'https:') attrs.push('Secure');
-      document.cookie = attrs.join('; ');
-      return id;
-    }
-
-    // --- Hauptablauf: Config laden, Cookie setzen, DB-Check ---------------
-    async function main() {
-      const cfg = await loadConfig();
-      if (!cfg.configured) {
-        showStatus('Nicht konfiguriert', cfg.reason);
-        return;
-      }
-
-      const readerId = getOrCreateReaderId();
-      showStatus('Prüfe Zugang …', 'Leser-ID: ' + readerId);
-
-      // Zähl-Check: registriere_besuch erhöht den Eintrags-Zähler für dieses
-      // Cookie atomar um 1 und liefert den neuen Stand zurück (0002).
-      let eintraege;
-      try {
-        const url = cfg.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/' + RPC;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'apikey': cfg.supabaseAnonKey,
-            'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ p_cookie_id: readerId }),
-        });
-        if (!res.ok) {
-          const body = await res.text();
-          throw new Error('HTTP ' + res.status + ': ' + body.slice(0, 200));
-        }
-        eintraege = await res.json();
-      } catch (err) {
-        showStatus('Verbindungsfehler', String(err && err.message ? err.message : err));
-        return;
-      }
-
-      // Regel: mehr als ein Eintrag → Leserin; genau ein Eintrag → Gast.
-      if (typeof eintraege === 'number' && eintraege > 1) {
-        showStatus('Hallo Leserin', 'Einträge: ' + eintraege + ' · Leser-ID: ' + readerId);
-      } else if (eintraege === 1) {
-        showStatus('Hallo Gast', 'Einträge: 1 · Leser-ID: ' + readerId);
-      } else {
-        showStatus('Unerwartete DB-Antwort', 'Einträge: ' + JSON.stringify(eintraege));
-      }
-    }
-
-    main();
-  </script>
+  <!-- APP-001 EntryFlow: Seiten-Glue (Config → Leser-ID → Zähler → Status) -->
+  <script type="module" src="modules/app/entry.js"></script>
 </body>
 </html>

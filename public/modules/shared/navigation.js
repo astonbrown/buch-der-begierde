@@ -1,9 +1,10 @@
 /**
- * navigation.js — Navigations-Utilities
+ * SH-003 SiteNavigation (modules/shared/navigation.js)
+ * Ex navigation.js — Navigations-Utilities
  * Scroll-Spy, Page-Transition, Smooth-Scroll
  */
 
-import { CONFIG } from './config.js';
+import { CONFIG } from '../data/config.service.js';
 
 /**
  * Führt einen page-transition-basierten Seitenwechsel durch.

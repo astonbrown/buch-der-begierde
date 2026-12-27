@@ -1,5 +1,6 @@
 # --- Secrets & lokale Konfiguration (NIEMALS committen) ---
 public/js/config.local.js
+public/modules/shared/config.local.js
 .env
 .env.local
 *.key
