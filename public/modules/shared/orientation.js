@@ -1,5 +1,6 @@
 /* ===================================================================
- * orientation.js — Querformat-Führung (Master-Prompt §4)
+ * SH-004 OrientationGuide (modules/shared/orientation.js)
+ * Ex orientation.js — Querformat-Führung (Master-Prompt §4)
  *
  * Zeigt auf Mobilgeräten im Hochformat einen gestalteten Drehhinweis
  * („Drehe dein Gerät und öffne die Welt der Geschichten.") mit einer

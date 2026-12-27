@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modulbibliothek — Buch der Begierde</title>
+    <meta name="description" content="Visuelle Übersicht aller Module: IDs, Kategorien, Abhängigkeiten und Live-Vorschau.">
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+
+    <!-- Seiten-Basis (Header-/Footer-/Toast-Styles der Komponenten) -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- LIB-003 LibraryStyles: eigene Styles der Übersichtsseite -->
+    <link rel="stylesheet" href="modules/library/library.css">
+</head>
+<body class="lib-page">
+
+    <header id="siteHeader"></header>
+
+    <main class="lib-main">
+        <h1 class="lib-title">Modulbibliothek</h1>
+        <p class="lib-subtitle">Jedes Modul eine ID — Kategorien, Abhängigkeiten und Live-Vorschau. Quelle: <code>modules/registry.js</code> (LIB-001).</p>
+
+        <div class="lib-search">
+            <input type="search" id="libSearchInput" placeholder="Suchen nach ID, Name, Datei oder Beschreibung …" aria-label="Module durchsuchen">
+            <span class="lib-count" id="libCount"></span>
+        </div>
+
+        <div id="libCategories"><!-- wird von LIB-002 gerendert --></div>
+
+        <h2 class="lib-category-title" style="margin-top:2.5rem;">Live-Vorschau</h2>
+        <div id="libPreview"><!-- wird von LIB-002 gerendert --></div>
+    </main>
+
+    <footer id="siteFooter"></footer>
+
+    <!-- Toast-Container für die SH-002-Demo -->
+    <div class="lib-toast-container" id="libToastContainer" aria-live="polite"></div>
+
+    <!-- LIB-002 LibraryPage: rendert alles aus LIB-001 -->
+    <script type="module" src="modules/library/library.js"></script>
+</body>
+</html>

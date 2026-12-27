@@ -1,0 +1,248 @@
+/**
+ * LIB-003 LibraryStyles (modules/library/library.css)
+ *
+ * Seitenstyles der Modulbibliothek-Übersicht
+ * (public/modulbibliothek.html, gerendert von LIB-002).
+ *
+ * Eigenständig, damit die Übersichtsseite auch ohne das komplette
+ * Seiten-CSS funktioniert; nutzt die CSS-Variablen aus
+ * css/variables.css mit Fallbacks, wenn sie eingebunden sind.
+ */
+
+:root {
+    --lib-bg: #1a160f;
+    --lib-fg: #e8d9b5;
+    --lib-muted: #c9b58f;
+    --lib-gold: #c9a44c;
+    --lib-gold-dim: #8a6d32;
+    --lib-border: rgba(109, 83, 35, 0.45);
+    --lib-card: rgba(232, 217, 181, 0.05);
+}
+
+body.lib-page {
+    margin: 0;
+    background: var(--lib-bg);
+    color: var(--lib-fg);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.lib-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+}
+
+.lib-title {
+    font-family: 'Cinzel', Georgia, serif;
+    color: var(--lib-gold);
+    font-size: 1.9rem;
+    margin: 1.5rem 0 0.25rem;
+}
+
+.lib-subtitle {
+    color: var(--lib-muted);
+    margin: 0 0 2rem;
+    font-style: italic;
+}
+
+/* ===== Suche ===== */
+.lib-search {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.lib-search input {
+    flex: 1;
+    min-width: 220px;
+    padding: 0.6rem 0.9rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--lib-border);
+    border-radius: 0.5rem;
+    color: var(--lib-fg);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.lib-search .lib-count {
+    color: var(--lib-muted);
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+/* ===== Kategorien ===== */
+.lib-category {
+    margin-bottom: 2.5rem;
+}
+
+.lib-category-title {
+    font-family: 'Cinzel', Georgia, serif;
+    color: var(--lib-gold);
+    font-size: 1.25rem;
+    border-bottom: 1px solid var(--lib-border);
+    padding-bottom: 0.4rem;
+    margin: 0 0 1rem;
+}
+
+.lib-category-prefix {
+    color: var(--lib-muted);
+    font-size: 0.85rem;
+    font-family: 'JetBrains Mono', monospace;
+    margin-left: 0.5rem;
+}
+
+.lib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+/* ===== Modulkarte ===== */
+.lib-card {
+    background: var(--lib-card);
+    border: 1px solid var(--lib-border);
+    border-radius: 0.6rem;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.lib-card.highlight {
+    outline: 2px solid var(--lib-gold);
+    outline-offset: 2px;
+}
+
+.lib-card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.lib-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--lib-bg);
+    background: var(--lib-gold);
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.35rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lib-name {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--lib-fg);
+}
+
+.lib-file {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--lib-muted);
+    word-break: break-all;
+}
+
+.lib-summary {
+    color: var(--lib-muted);
+    font-size: 0.98rem;
+    margin: 0;
+}
+
+.lib-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+    font-size: 0.82rem;
+}
+
+.lib-meta-label {
+    color: var(--lib-gold-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 0.15rem;
+}
+
+.lib-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--lib-fg);
+    background: rgba(201, 164, 76, 0.12);
+    border: 1px solid var(--lib-border);
+    border-radius: 1rem;
+    padding: 0.1rem 0.55rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.lib-chip:hover {
+    background: rgba(201, 164, 76, 0.28);
+}
+
+.lib-chip.page {
+    cursor: default;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.lib-chip.none {
+    color: var(--lib-muted);
+    cursor: default;
+}
+
+/* ===== Live-Vorschau ===== */
+.lib-preview-box {
+    border: 1px dashed var(--lib-border);
+    border-radius: 0.6rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.lib-preview-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--lib-gold-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.6rem;
+}
+
+.lib-toast-demo button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.55rem 1.1rem;
+    background: rgba(201, 164, 76, 0.15);
+    color: var(--lib-fg);
+    border: 1px solid var(--lib-gold-dim);
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.lib-toast-demo button:hover {
+    background: rgba(201, 164, 76, 0.3);
+}
+
+.lib-empty {
+    color: var(--lib-muted);
+    font-style: italic;
+    padding: 1rem 0;
+}
+
+/* Toast-Container für die Live-Vorschau (SH-002) */
+.lib-toast-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

@@ -20,6 +20,8 @@ import { showToast } from '../shared/toast.js';
 import { setDbStatus } from '../shared/navigation.js';
 import DB from '../data/supabase.service.js';
 import { createOllamaConfig, testOllamaConnection } from '../data/ollama.service.js';
+import { mountSiteHeader } from '../visual/site-header.js';
+import { mountSiteFooter } from '../visual/site-footer.js';
 import {
     analyzeBrowser, analyzeDisplay, analyzePerformance, analyzeFeatures,
 } from '../functional/device-analyzer.js';
@@ -80,12 +82,38 @@ function _setOllamaStatus(message, ok) {
 /* ------------------------------------------------------------------
    Init
 
-   Hinweis: analyse.html behält sein statisches Header-/Footer-Markup
-   (visuelle 1:1-Äquivalenz). Die Komponenten VIS-007 SiteHeader und
-   VIS-008 SiteFooter stehen in der Bibliothek für zukünftige Seiten.
+   Header (VIS-007) und Footer (VIS-008) werden aus den
+   Komponenten montiert; analyse.html enthält dazu nur leere
+   Platzhalter (<header id="siteHeader">, <footer id="siteFooter">).
+   Die Konfiguration hält das Markup visuell 1:1 zum früheren
+   statischen Zustand.
    ------------------------------------------------------------------ */
 
+/** Header-/Footer-Markup der Geräteanalyse-Seite (VIS-007/008). */
+function _mountChrome() {
+    mountSiteHeader(document.querySelector('header#siteHeader'), {
+        homeHref: 'index.html',
+        logoLetter: 'B',
+        title: 'Buch der Begierde',
+        subtitle: 'Geräteanalyse',
+        links: [
+            { href: 'stimmung.html', label: 'Stimmung', id: 'navStimmung' },
+            { href: 'lesen.html', label: 'Lesen' },
+            { href: 'hoeren.html', label: 'Hören' },
+            { href: 'schreiben.html', label: 'Schreiben' },
+            { href: 'archiv.html', label: 'Archiv' },
+            { href: 'analyse.html', label: 'Analyse' },
+        ],
+        activeHref: 'analyse.html',
+    });
+    mountSiteFooter(document.querySelector('footer#siteFooter'), {
+        left: 'Buch der Begierde · Geräteanalyse',
+        right: 'Vanilla ES6',
+    });
+}
+
 async function initAnalyse() {
+    _mountChrome();
     createParticles('particles');
     initFadeInObserver();
 
