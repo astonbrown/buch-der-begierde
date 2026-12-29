@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einführung — Buch der Begierde</title>
+    <meta name="description" content="Willkommen beim Buch der Begierde: was es ist, wie es aufgebaut ist und wo es langgeht.">
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+
+    <!-- Stylesheets (modular) -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/atmosphere.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+
+    <!-- Atmosphäre & Grain -->
+    <div class="atmosphere"></div>
+    <div class="grain-overlay"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== Header (VIS-007 SiteHeader, montiert von APP-003) ===== -->
+    <header id="siteHeader"></header>
+
+    <!-- ===== Main ===== -->
+    <main>
+        <div class="section-label" style="margin-top:2rem;">Willkommen</div>
+        <p class="panel-desc" style="margin-bottom:2rem; max-width:600px;">
+            Das Buch der Begierde ist ein digitales Leseerlebnis: jede Leserin erhält eine
+            eigene Leser-ID, jeder Besuch zählt mit — und der Text selbst bleibt das Zentrum.
+            Diese Seite führt durch das Projekt und zeigt, wo was liegt.
+        </p>
+
+        <!-- Navigation -->
+        <div class="section-label">Wo es langgeht</div>
+        <div class="grid">
+            <a class="card" href="index.html" style="text-decoration:none; color:inherit; display:block;">
+                <div class="card-icon"><i class="fas fa-door-open"></i></div>
+                <div class="card-name">Einstieg</div>
+                <div class="card-value">Der Eingang: Leser-ID, Besuchszähler und Begrüßung.</div>
+            </a>
+            <a class="card" href="analyse.html" style="text-decoration:none; color:inherit; display:block;">
+                <div class="card-icon"><i class="fas fa-stethoscope"></i></div>
+                <div class="card-name">Geräteanalyse</div>
+                <div class="card-value">Diagnose deines Lesegeräts: Browser, Display, Leistung, APIs.</div>
+            </a>
+            <a class="card" href="modulbibliothek.html" style="text-decoration:none; color:inherit; display:block;">
+                <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                <div class="card-name">Modulbibliothek</div>
+                <div class="card-value">Alle Module mit IDs, Kategorien und Live-Vorschau.</div>
+            </a>
+        </div>
+
+        <!-- Aufbau -->
+        <div class="section-label">Wie es aufgebaut ist</div>
+        <div class="summary-bar" style="flex-direction:column; align-items:stretch;">
+            <p class="panel-desc" style="margin-bottom:1rem;">
+                Die Seite ist <strong>build-frei</strong>: ES-Module ohne Compilation, keine
+                Paketmanager. Jedes Modul trägt eine ID (z.&nbsp;B. APP-003) im Kopfkommentar,
+                das Modulregister <code>modules/registry.js</code> ist die maschinenlesbare
+                Single Source of Truth — samt Abhängigkeiten und Verwendung.
+            </p>
+            <p class="panel-desc">
+                Header und Footer dieser Seite sind wiederverwendbare Komponenten
+                (VIS-007/VIS-008), montiert vom Seiten-Glue <strong>APP-003 IntroFlow</strong>
+                (<code>modules/app/intro.js</code>). Die Validierung läuft mit
+                <code>node tools/validate-registry.mjs</code>.
+            </p>
+        </div>
+    </main>
+
+    <!-- ===== Footer (VIS-008 SiteFooter, montiert von APP-003) ===== -->
+    <footer id="siteFooter"></footer>
+
+    <!-- APP-003 IntroFlow: verdrahtet Header/Footer, Atmosphäre, Toast -->
+    <script type="module" src="modules/app/intro.js"></script>
+</body>
+</html>

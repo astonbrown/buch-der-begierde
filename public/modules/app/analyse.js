@@ -97,11 +97,6 @@ function _mountChrome() {
         title: 'Buch der Begierde',
         subtitle: 'Geräteanalyse',
         links: [
-            { href: 'stimmung.html', label: 'Stimmung', id: 'navStimmung' },
-            { href: 'lesen.html', label: 'Lesen' },
-            { href: 'hoeren.html', label: 'Hören' },
-            { href: 'schreiben.html', label: 'Schreiben' },
-            { href: 'archiv.html', label: 'Archiv' },
             { href: 'analyse.html', label: 'Analyse' },
         ],
         activeHref: 'analyse.html',

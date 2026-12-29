@@ -111,6 +111,23 @@ const DB = (() => {
                 }
                 // error (z.B. Spalte fehlt, SQL noch nicht ausgeführt):
                 // stillschweigend auf Cookie-Identität zurückfallen.
+
+                // Migration 0003 (RLS-Absicherung): Bisherige Cookie-Zeile auf
+                // die server-signierte Identität vereinnahmen. RLS lässt ohne
+                // passende Policy keine fremden/nicht vereinnahmten Zeilen mehr
+                // zu — der RPC vereinnahme_leserin überträgt genau DIESE Zeile
+                // (cookie_id = Unique-Index) auf auth.uid(). Fehlt der RPC
+                // (Migration 0003 noch nicht ausgeführt), bleibt vorhanden null
+                // und der folgende Insert-Pfad greift wie bisher.
+                if (!vorhanden) {
+                    const { data: vereinnahmtId, error: vereinnahmFehler } =
+                        await _client.rpc('vereinnahme_leserin', { p_cookie_id: cookieId });
+                    if (!vereinnahmFehler && vereinnahmtId) {
+                        vorhanden = { id: vereinnahmtId };
+                        schluesselFeld = 'id';
+                        schluesselWert = vereinnahmtId;
+                    }
+                }
             }
             if (!vorhanden) {
                 const { data, error } = await _selectZeile('cookie_id', cookieId);

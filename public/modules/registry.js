@@ -51,7 +51,7 @@ export const MODULE_REGISTRY = [
         file: 'modules/animation/atmosphere-effects.js',
         summary: 'Schwebende Goldpartikel, Fade-in-Observer, Panel-Glow.',
         deps: ['DAT-001'],
-        usedBy: ['APP-002'],
+        usedBy: ['APP-002', 'APP-003'],
     },
     // ===== app =====
     {
@@ -68,6 +68,13 @@ export const MODULE_REGISTRY = [
         deps: ['ANI-001', 'SH-002', 'SH-003', 'DAT-002', 'DAT-005', 'FUN-001', 'VIS-007', 'VIS-008'],
         usedBy: ['public/analyse.html'],
     },
+    {
+        id: 'APP-003', name: 'IntroFlow', category: 'app',
+        file: 'modules/app/intro.js',
+        summary: 'Glue der Einführungsseite: Header/Footer-Mounting, Atmosphäre, Begrüßungs-Toast.',
+        deps: ['ANI-001', 'SH-002', 'VIS-007', 'VIS-008'],
+        usedBy: ['public/intro.html'],
+    },
     // ===== data =====
     {
         id: 'DAT-001', name: 'ConfigService', category: 'data',
@@ -79,7 +86,7 @@ export const MODULE_REGISTRY = [
     {
         id: 'DAT-002', name: 'SupabaseDataService', category: 'data',
         file: 'modules/data/supabase.service.js',
-        summary: 'Supabase-Anbindung (Leser-ID, Eintragszähler); Ex js/db.js.',
+        summary: 'Supabase-Anbindung (Leser-ID, Eintragszähler); RLS-Zugriff nur auf eigene Identität via auth.uid() (Migration 0003); Ex js/db.js.',
         deps: ['DAT-001', 'SH-003', 'DAT-003'],
         usedBy: ['APP-002'],
     },
@@ -93,7 +100,7 @@ export const MODULE_REGISTRY = [
     {
         id: 'DAT-004', name: 'EntryCounterService', category: 'data',
         file: 'modules/data/entry-counter.js',
-        summary: 'Besuchszähler via RPC registriere_besuch (Migration 0002).',
+        summary: 'Besuchszähler via RPC registriere_besuch (Migration 0002, server-signierte Identität seit 0003).',
         deps: ['DAT-001', 'DAT-003'],
         usedBy: ['APP-001'],
     },
@@ -132,7 +139,7 @@ export const MODULE_REGISTRY = [
         file: 'modules/shared/toast.js',
         summary: 'Temporäre Toast-Benachrichtigungen oben rechts; XSS-sicher (textContent).',
         deps: ['DAT-001'],
-        usedBy: ['APP-002'],
+        usedBy: ['APP-002', 'APP-003'],
     },
     {
         id: 'SH-003', name: 'SiteNavigation', category: 'shared',
@@ -154,14 +161,14 @@ export const MODULE_REGISTRY = [
         file: 'modules/visual/site-header.js',
         summary: 'Wiederverwendbare Header-Komponente (Logo + Nav), konfigurierbar; Styling via css/layout.css.',
         deps: [],
-        usedBy: ['APP-002', 'LIB-002'],
+        usedBy: ['APP-002', 'APP-003', 'LIB-002'],
     },
     {
         id: 'VIS-008', name: 'SiteFooter', category: 'visual',
         file: 'modules/visual/site-footer.js',
         summary: 'Wiederverwendbare Footer-Komponente (zwei oder eine zentrierte Zeile).',
         deps: [],
-        usedBy: ['APP-002', 'LIB-002'],
+        usedBy: ['APP-002', 'APP-003', 'LIB-002'],
     },
     {
         id: 'VIS-009', name: 'EntryPageStyles', category: 'visual',

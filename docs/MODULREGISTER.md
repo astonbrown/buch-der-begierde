@@ -1,6 +1,6 @@
 # Modulregister — Buch der Begierde
 
-Stand: 2026-12-27 · Version: v6.0.0-modularisierung · Branch: modularisierung-v6
+Stand: 2026-12-29 · Version: v6.0.0-modularisierung · Branch: modularisierung-v6
 
 Die maschinenlesbare Single Source of Truth ist
 [`public/modules/registry.js`](../public/modules/registry.js) (LIB-001).
@@ -20,13 +20,13 @@ zuerst das Register editiert, dann hier nachgezogen.
 - **Jede Moduldatei nennt ihre eigene ID** im Kopfkommentar —
   die Validierung prüft das.
 
-## Module (20)
+## Module (21)
 
 ### Animation & Atmosphäre (ANI)
 
 | ID | Modul | Datei | hängt von | verwendet von |
 |----|-------|-------|-----------|--------------|
-| ANI-001 | AtmosphereEffects | `modules/animation/atmosphere-effects.js` | DAT-001 | APP-002 |
+| ANI-001 | AtmosphereEffects | `modules/animation/atmosphere-effects.js` | DAT-001 | APP-002, APP-003 |
 
 ### Seiten-Glue / App-Flows (APP)
 
@@ -34,6 +34,7 @@ zuerst das Register editiert, dann hier nachgezogen.
 |----|-------|-------|-----------|--------------|
 | APP-001 | EntryFlow | `modules/app/entry.js` | DAT-001, DAT-004 | `index.html` |
 | APP-002 | AnalyzeFlow | `modules/app/analyse.js` | ANI-001, SH-002, SH-003, DAT-002, DAT-005, FUN-001, VIS-007, VIS-008 | `analyse.html` |
+| APP-003 | IntroFlow | `modules/app/intro.js` | ANI-001, SH-002, VIS-007, VIS-008 | `intro.html` |
 
 ### Daten & Dienste (DAT)
 
@@ -57,7 +58,7 @@ zuerst das Register editiert, dann hier nachgezogen.
 |----|-------|-------|-----------|--------------|
 | SH-001 | I18nSystem | `modules/shared/i18n.js` | SH-001a | SH-004 |
 | SH-001a | I18n-Wörterbuch | `modules/shared/i18n-dictionary.js` | — | SH-001 |
-| SH-002 | ToastSystem | `modules/shared/toast.js` | DAT-001 | APP-002, LIB-002 |
+| SH-002 | ToastSystem | `modules/shared/toast.js` | DAT-001 | APP-002, APP-003, LIB-002 |
 | SH-003 | SiteNavigation | `modules/shared/navigation.js` | DAT-001 | APP-002, DAT-002 |
 | SH-004 | OrientationGuide | `modules/shared/orientation.js` | SH-001 | `analyse.html` |
 
@@ -65,8 +66,8 @@ zuerst das Register editiert, dann hier nachgezogen.
 
 | ID | Modul | Datei | hängt von | verwendet von |
 |----|-------|-------|-----------|--------------|
-| VIS-007 | SiteHeader | `modules/visual/site-header.js` | — (Styling: `css/layout.css`) | APP-002, LIB-002 |
-| VIS-008 | SiteFooter | `modules/visual/site-footer.js` | — (Styling: `css/layout.css`) | APP-002, LIB-002 |
+| VIS-007 | SiteHeader | `modules/visual/site-header.js` | — (Styling: `css/layout.css`) | APP-002, APP-003, LIB-002 |
+| VIS-008 | SiteFooter | `modules/visual/site-footer.js` | — (Styling: `css/layout.css`) | APP-002, APP-003, LIB-002 |
 | VIS-009 | EntryPageStyles | `modules/visual/entry-page.css` | — | `index.html` |
 
 ### Modulbibliothek / Meta (LIB)
@@ -96,7 +97,7 @@ node tools/validate-registry.mjs
 Prüft: ID-Eindeutigkeit & -Schema, Kategorie-Präfixe, aufgelöste
 Abhängigkeiten (keine verwaisten Kanten), Existenz aller Dateien,
 ID-Nennung im Kopfkommentar, Abhängigkeitszyklen (DFS).
-Aktueller Stand: **OK — 20 Module, 7 Kategorien, keine Zyklen.**
+Aktueller Stand: **OK — 21 Module, 7 Kategorien, keine Zyklen.**
 
 ## Vorher/Nachher
 
