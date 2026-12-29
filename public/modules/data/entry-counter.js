@@ -10,9 +10,12 @@
  *
  * Sicherheit (Migration 0003): registriere_besuch verlangt eine
  * server-signierte Identität (auth.uid() via Anonymous Sign-In) — Cookie-
- * Werte allein sind per RLS nicht erzwingbar (der Anon-Key ist öffentlich,
+ * werte allein sind per RLS nicht erzwingbar (der Anon-Key ist öffentlich,
  * Cookies werden nie an die Supabase-API übertragen). Deshalb holt
  * dieses Modul vor dem RPC-Aufruf ein access_token (siehe _authToken).
+ * Die Zählerzeile ist server-seitig identifiziert (genau eine Zeile pro
+ * auth.uid()); p_cookie_id dient nur der Bestandserhaltung (Vereinnahme
+ * einer unverwalteten Legacy-Zeile aus der Cookie-Zeit).
  *
  * Regel der Einstiegsseite (bleibt): >1 Eintrag → Leserin,
  * genau 1 → Gast. Die Bewertung liegt bewusst in der Seiten-Glue
@@ -32,8 +35,10 @@ export const RPC_NAME = 'registriere_besuch';
  *      geteilt mit anderen Seiten derselben Origin.
  *   2. Fallback (CDN blockiert o. ä.): GoTrue-Ende direkt per fetch.
  *      Funktioniert ebenfalls, ist aber nicht persistiert — pro
- *      Seitenaufruf eine neue anonyme Identität. Der Zähler bleibt
- *      trotzdem korrekt, weil registriere_besuch cookie-keyed zählt.
+ *      Seitenaufruf eine neue anonyme Identität. Der Zähler hängt an
+ *      dieser server-seitigen Identität und beginnt in diesem Modus
+ *      pro neuer Identität bei 1 (bewusster Trade-off der
+ *      Identitäts-Kopplung in Migration 0003).
  * @param {{supabaseUrl: string, supabaseAnonKey: string}} cfg
  * @returns {Promise<string>} access_token
  */
@@ -95,7 +100,8 @@ export async function registerVisit() {
 
     try {
         // Server-signierte Identität (Migration 0003) — Registriere-Besuch
-        // verlangt auth.uid(); der Cookie-Wert bleibt nur Zeilenschlüssel.
+        // verlangt auth.uid(); der Cookie-Wert ist nur Bestands-Hinweis
+        // (Vereinnahme unverwalteter Legacy-Zeilen), kein Zeilenschlüssel.
         const token = await _authToken(cfg);
 
         const url = cfg.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/' + RPC_NAME;

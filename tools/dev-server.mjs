@@ -36,9 +36,13 @@ createServer(async (req, res) => {
     try {
       data = await readFile(filePath);
     } catch (e) {
-      // Verzeichnis aufgerufen → index.html daraus served
+      // Verzeichnis aufgerufen → index.html daraus served. Die Extension
+      // für den Content-Type muss vom TATsÄCHLICH gesendeten File kommen
+      // (notfalls index.html), sonst fiele '/' auf octet-stream zurück
+      // und der Browser würde die Seite herunterladen statt anzuzeigen.
       if (e.code === 'EISDIR' || e.code === 'EPERM') {
-        data = await readFile(join(filePath, 'index.html'));
+        filePath = join(filePath, 'index.html');
+        data = await readFile(filePath);
       } else {
         throw e;
       }

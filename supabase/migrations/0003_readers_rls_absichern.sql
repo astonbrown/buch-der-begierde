@@ -42,12 +42,34 @@
 --   3. RPC vereinnahme_leserin(p_cookie_id): übernimmt eine bestehende
 --      Cookie-Zeile auf die Auth-Identität des Browsers (Migration der
 --      bisherigen Daten + Recovery nach localStorage-Reset bei erhaltenem
---      Cookie). Vertrauensmodell: Wer den Cookie-Wert vorlegen kann, ist
---      diese Identität — genau wie im bisherigen Cookie-Modell; die Werte
---      sind hochrelevant (UUID bzw. ~36 Bit Zufall).
---   4. RPC registriere_besuch: verlangt jetzt auth.uid() (server-signierte
---      Identität) und zählt weiterhin cookie-keyed weiter (Bestandserhaltung:
---      vorhandene Zählerzeilen werden weitergeführt statt verwaist).
+--      Cookie). Sicherheits-Prädikat im UPDATE: nur Zeilen, die entweder
+--      noch keiner user_id zugeordnet sind (user_id IS NULL) oder bereits
+--      der aufrufenden auth.uid() gehören, werden übertragen. Zeilen mit
+--      fremder user_id werden NIEMALS überschrieben; die Reaktion auf
+--      "Cookie-ID existiert nicht" und "Cookie-ID gehört fremd" ist
+--      identisch (return NULL) — kein Enumeration-Oracle.
+--   4. RPC registriere_besuch: Zählerzeile ist jetzt server-seitig
+--      identifiziert — genau eine Zeile pro auth.uid() (Unique-Index
+--      readers_user_id_key) — statt client-gesteuert über cookie_id.
+--      p_cookie_id bleibt für Abwärtskompatibilität erhalten und dient
+--      ausschließlich der Bestandserhaltung: eine unverwaltete Legacy-
+--      Zählerzeile aus der Cookie-Zeit (0002: user_id IS NULL) wird der
+--      aufrufenden Identität zugeordnet. Zeilen mit fremder user_id werden
+--      weder erfasst noch verändert. Trade-off: Ändert sich die anonyme
+--      Identität, während der Cookie gleich bleibt (z. B. Fallback-Modus
+--      ohne Persistenz von supabase-js), beginnt der Zähler für die neue
+--      Identität bei 1 — die server-seitige Identität ist der Schlüssel.
+--   5. EXECUTE-Rechte beider RPCs: PostgreSQL gewährt neuen Funktionen per
+--      Default EXECUTE an PUBLIC; die Migration entzieht das bewusst
+--      (revoke ... from public) und gewährt nur anon + authenticated.
+--   6. Sicherheits-Testskript: supabase/tests/0003_security_test.sql
+--      (alle Auftragsfälle T1–T9, im SQL-Editor des Dashboards ausführbar).
+--   7. cookie_id: Primary-Key-Constraint entfernt (stammte aus der
+--      manuellen Originalanlage der Tabelle, vor 0001; 0001 übersprang
+--      seinen beabsichtigten PK auf id, weil er einen PK vorfand). Im
+--      identitäts-keyed Modell ist cookie_id optional; Zählerzeilen von
+--      registriere_besuch tragen cookie_id = NULL. Die Eindeutigkeit von
+--      cookie_id sichert der Unique-Index readers_cookie_id_key.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -60,13 +82,58 @@
 create unique index if not exists readers_user_id_key
   on public.readers (user_id);
 
+-- cookie_id ist im identitäts-keyed Modell OPTIONAL: Der Zähler-RPC
+-- registriere_besuch erzeugt identitäts-keyed Zählerzeilen mit
+-- cookie_id = NULL (der Unique-Index readers_cookie_id_key erlaubt
+-- multiple NULL-Werte). In der Originaltabelle (manuelle Anlage, vor 0001)
+-- ist cookie_id jedoch Teil des Primary Key — PK-Spalten sind implizit
+-- NOT NULL und blockieren NULL-Zeilen (Fehler 42P16 bei
+-- 'alter column drop not null'). Deshalb: die PK, die cookie_id enthält,
+-- wird entfernt; die Eindeutigkeit von cookie_id sichert der bestehende
+-- Unique-Index readers_cookie_id_key weiterhin ab. Idempotent: wird die
+-- PK einmal entfernt, ist cookie_id nullable und der Block ist ein No-op.
+do $$
+declare
+  v_conname text;
+begin
+  select conname into v_conname
+  from pg_constraint c
+  where c.conrelid = 'public.readers'::regclass
+    and c.contype = 'p'
+    and exists (
+      select 1
+      from pg_attribute a
+      where a.attrelid = 'public.readers'::regclass
+        and a.attname = 'cookie_id'
+        and a.attnum::text = any (
+              string_to_array(regexp_replace(c.conkey::text, '[{}\s]+', ' ', 'g'), ' ')
+        )
+    )
+  limit 1;
+
+  if v_conname is not null then
+    execute format('alter table public.readers drop constraint %I', v_conname);
+  end if;
+end
+$$;
+
+-- Falls cookie_id zusätzlich eine eigene Spalten-Constraint (nicht PK) trägt:
+-- entfernen. No-op, wenn die Spalte bereits nullable ist.
+alter table public.readers alter column cookie_id drop not null;
+
 -- ----------------------------------------------------------------------------
 -- 2) RLS-Policies: nur die eigene Zeile (Rolle `authenticated` = inkl.
 --    Anonymous-Sign-In-Nutzer; Rolle `anon` ohne JWT bleibt default-deny)
 -- ----------------------------------------------------------------------------
+-- Idempotenz: CREATE POLICY kennt kein IF NOT EXISTS — deshalb jede Policy
+-- erst per DROP IF EXISTS entfernen (auch die eigenen own_*-Policies aus
+-- früheren 0003-Läufen).
 drop policy if exists "readers_anon_select" on public.readers;
 drop policy if exists "readers_anon_insert" on public.readers;
 drop policy if exists "readers_anon_update" on public.readers;
+drop policy if exists "readers_own_select" on public.readers;
+drop policy if exists "readers_own_insert" on public.readers;
+drop policy if exists "readers_own_update" on public.readers;
 
 create policy "readers_own_select"
   on public.readers for select
@@ -92,6 +159,12 @@ create policy "readers_own_update"
 -- Bestandsdaten aus der Cookie-Zeit auf die server-signierte Identität,
 -- und ein Browser mit gelöschtem localStorage (aber erhaltenem Cookie)
 -- findet seine Zeile wieder.
+--
+-- Sicherheit: SECURITY DEFINER umgeht die RLS-Policies — die Eigentums-
+-- prüfung muss deshalb INNERHALB der Funktion stehen. Nur Zeilen mit
+-- user_id IS NULL (unverwaltete Legacy-Zeile) oder user_id = auth.uid()
+-- (bereits eigene Zeile) werden übertragen. Fremde Zeilen werden nicht
+-- angefasst; "existiert nicht" und "ist fremd" reagieren identisch (NULL).
 create or replace function public.vereinnahme_leserin(p_cookie_id text)
 returns uuid
 language plpgsql
@@ -109,25 +182,46 @@ begin
     raise exception 'vereinnahme_leserin benötigt eine Cookie-ID';
   end if;
 
-  update public.readers
-     set user_id = v_uid,
-         updated_at = now()
-   where cookie_id = p_cookie_id
-   returning id into v_id;
+  begin
+    update public.readers
+       set user_id = v_uid,
+           updated_at = now()
+     where cookie_id = p_cookie_id
+       and (user_id is null or user_id = v_uid)
+     returning id into v_id;
+  exception when unique_violation then
+    -- Unique-Index readers_user_id_key: Die aufrufende Identität besitzt
+    -- bereits eine eigene Zeile. Die Cookie-Zeile bleibt unverwaltete
+    -- Kopie (kein Überschreiben, keine Doppelidentität); die eigene Zeile
+    -- wird zurückgegeben, damit der Aufrufer stabil seine Identität findet.
+    select id into v_id from public.readers where user_id = v_uid;
+  end;
 
+  -- v_id bleibt NULL, wenn die Cookie-Zeile fehlt ODER einer fremden
+  -- Identität gehört — identische Antwort in beiden Fällen (kein Oracle).
   return v_id;
 end;
 $$;
 
+-- EXECUTE-Rechte begrenzen: CREATE FUNCTION gewährt per Default PUBLIC;
+-- das wird entzogen, nur anon + authenticated bleiben (anon scheitert
+-- bewusst an der auth.uid()-Prüfung der Funktion).
+revoke execute on function public.vereinnahme_leserin(text) from public;
 grant execute on function public.vereinnahme_leserin(text) to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
--- 4) RPC: Eintrag zählen — jetzt mit server-signierter Identität
+-- 4) RPC: Eintrag zählen — Zählerzeile ist server-seitig identifiziert
 -- ----------------------------------------------------------------------------
 -- Signature bleibt registriere_besuch(text) (Abwärtskompatibilität für
--- bestehende Aufrufer, z. B. entry-counter.js). Der übergebene cookie_id
--- bleibt Zeilenschlüssel (Bestandserhaltung); die Identität stammt jetzt
--- aber aus auth.uid() statt aus dem Client-Parameter.
+-- bestehende Aufrufer, z. B. entry-counter.js).
+--
+-- Sicherheits-Entscheidung: p_cookie_id ist NICHT mehr der Zeilenschlüssel.
+-- Der Zähler hängt an genau einer Zeile pro auth.uid() (Unique-Index
+-- readers_user_id_key) — damit kann kein Aufrufer über einen client-
+-- gesteuerten cookie_id-Wert die Zähler fremder Zeilen erhöhen und es
+-- entsteht kein Konflikt mit fremden cookie_id-Zeilen. p_cookie_id dient
+-- noch der Bestandserhaltung: eine unverwaltete Legacy-Zeile (user_id
+-- IS NULL) aus der Cookie-Zeit wird der aufrufenden Identität zugeordnet.
 -- (DROP vorangehend, damit der Sprachwechsel sql -> plpgsql universally
 -- funktioniert; Execute-Grants werden direkt darunter neu gesetzt.)
 drop function if exists public.registriere_besuch(text);
@@ -139,20 +233,39 @@ set search_path = public
 as $$
 declare
   v_uid uuid := auth.uid();
-  v_cookie text;
   v_eintraege integer;
 begin
   if v_uid is null then
     raise exception 'registriere_besuch benötigt eine identifizierte Identität (Anonymous Sign-In im Supabase-Dashboard aktivieren)';
   end if;
 
-  -- Zeilenschlüssel bleibt die Cookie-ID: vorhandene Zählerzeilen werden
-  -- weitergeführt; ohne Übergabe dient die Auth-Identität als Schlüssel.
-  v_cookie := coalesce(nullif(p_cookie_id, ''), v_uid::text);
+  -- Bestandserhaltung (dokumentiert, s. Header): unverwaltete Legacy-Zeile
+  -- mit diesem Cookie-Wert an die eigene Identität anschließen. Nur Zeilen
+  -- mit user_id IS NULL werden erfasst — fremde Zeilen niemals.
+  if p_cookie_id is not null and p_cookie_id <> '' then
+    begin
+      update public.readers
+         set user_id = v_uid,
+             updated_at = now()
+       where cookie_id = p_cookie_id
+         and user_id is null;
+      -- 0 Zeile: Cookie-ID existiert nicht ODER gehört einer fremden
+      -- Identität — beides identisch, keine Informationspreisgabe.
+    exception when unique_violation then
+      -- Unique-Index readers_user_id_key: eigene Zeile existiert bereits;
+      -- die Legacy-Zeile bleibt unverwaltete Kopie, gezählt wird weiter
+      -- auf der eigenen Zeile.
+      null;
+    end;
+  end if;
 
+  -- Zählerzeile: genau eine pro auth.uid(). Mehrfacher Aufruf derselben
+  -- Identität (auch mit wechselnden cookie_id-Werten) erhöht genau diese
+  -- Zeile; neue Zeile ohne Konflikt-Anlass (cookie_id NULL ist im
+  -- Unique-Index readers_cookie_id_key beliebig oft erlaubt).
   insert into public.readers (user_id, cookie_id, eintraege, last_active)
-  values (v_uid, v_cookie, 1, now())
-  on conflict (cookie_id) do update
+  values (v_uid, null, 1, now())
+  on conflict (user_id) do update
     set eintraege  = public.readers.eintraege + 1,
         last_active = now(),
         updated_at  = now()
@@ -162,4 +275,6 @@ begin
 end;
 $$;
 
+-- EXECUTE-Rechte begrenzen: wie bei vereinnahme_leserin (PUBLIC entziehen).
+revoke execute on function public.registriere_besuch(text) from public;
 grant execute on function public.registriere_besuch(text) to anon, authenticated;
