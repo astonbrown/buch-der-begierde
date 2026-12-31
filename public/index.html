@@ -9,7 +9,30 @@
 </head>
 <body>
   <main>
-    <h1>Book of Desire · Buch der Begierde</h1>
+    <h1>Book of Desire</h1>
+    <!-- Automatische Spracherkennung des Seitentitels: bevorzugte
+         Browsersprache Deutsch (de, de-DE, de-AT, de-CH, …) →
+         „Buch der Begierde"; alle sonstigen Sprachen → „Book of Desire"
+         (Standard). Der statische h1-Text ist bereits die Standardsprache;
+         synchrones Inline-Skript läuft vor dem ersten Rendern, deshalb
+         blitzt nie die alte zweisprachige Fassung auf. -->
+    <script>
+      (function () {
+        // Bevorzugte Browsersprache = erste Priorität (navigator.language
+        // bzw. erster Eintrag in navigator.languages); regionale Zusätze
+        // (de-DE, de-AT, de-CH, …) über /^de\b/i erfassen.
+        var primary = '';
+        if (navigator.languages && navigator.languages.length) {
+          primary = String(navigator.languages[0] || '').trim();
+        } else if (navigator.language) {
+          primary = String(navigator.language).trim();
+        }
+        var isGerman = /^de\b/i.test(primary);
+        document.documentElement.setAttribute('lang', isGerman ? 'de' : 'en');
+        var h1 = document.querySelector('h1');
+        if (h1) h1.textContent = isGerman ? 'Buch der Begierde' : 'Book of Desire';
+      })();
+    </script>
     <p id="status" role="status" aria-live="polite">Prüfe Zugang …</p>
     <p id="detail"></p>
     <nav class="main-nav" aria-label="Hauptnavigation">
