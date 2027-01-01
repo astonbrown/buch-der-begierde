@@ -1,6 +1,6 @@
 # Modulregister — Buch der Begierde
 
-Stand: 2026-12-29 · Version: v6.0.0-modularisierung · Branch: modularisierung-v6
+Stand: 2027-01-01 · Version: v6.0.0-modularisierung · Branch: modularisierung-v6
 
 Die maschinenlesbare Single Source of Truth ist
 [`public/modules/registry.js`](../public/modules/registry.js) (LIB-001).
@@ -20,7 +20,7 @@ zuerst das Register editiert, dann hier nachgezogen.
 - **Jede Moduldatei nennt ihre eigene ID** im Kopfkommentar —
   die Validierung prüft das.
 
-## Module (21)
+## Module (22)
 
 ### Animation & Atmosphäre (ANI)
 
@@ -50,7 +50,7 @@ zuerst das Register editiert, dann hier nachgezogen.
 
 | ID | Modul | Datei | hängt von | verwendet von |
 |----|-------|-------|-----------|--------------|
-| FUN-001 | DeviceAnalyzer | `modules/functional/device-analyzer.js` | — | APP-002 |
+| FUN-001 | DeviceAnalyzer | `modules/functional/device-analyzer.js` | — | APP-002, SH-005 |
 
 ### Gemeinsame Dienste (SH)
 
@@ -61,6 +61,7 @@ zuerst das Register editiert, dann hier nachgezogen.
 | SH-002 | ToastSystem | `modules/shared/toast.js` | DAT-001 | APP-002, APP-003, LIB-002 |
 | SH-003 | SiteNavigation | `modules/shared/navigation.js` | DAT-001 | APP-002, DAT-002 |
 | SH-004 | OrientationGuide | `modules/shared/orientation.js` | SH-001 | `analyse.html` |
+| SH-005 | ViewportManager | `modules/shared/viewport-manager.js` | FUN-001 | `index.html` |
 
 ### Visuelle Komponenten (VIS)
 
@@ -97,7 +98,7 @@ node tools/validate-registry.mjs
 Prüft: ID-Eindeutigkeit & -Schema, Kategorie-Präfixe, aufgelöste
 Abhängigkeiten (keine verwaisten Kanten), Existenz aller Dateien,
 ID-Nennung im Kopfkommentar, Abhängigkeitszyklen (DFS).
-Aktueller Stand: **OK — 21 Module, 7 Kategorien, keine Zyklen.**
+Aktueller Stand: **OK — 22 Module, 7 Kategorien, keine Zyklen.**
 
 ## Vorher/Nachher
 

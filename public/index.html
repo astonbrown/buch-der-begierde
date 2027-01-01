@@ -47,5 +47,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <!-- APP-001 EntryFlow: Seiten-Glue (Config → Leser-ID → Zähler → Status) -->
   <script type="module" src="modules/app/entry.js"></script>
+  <!-- SH-005 ViewportManager: automatische Viewport-Anpassung der
+       Einstiegsseite — misst die tatsächlich nutzbare Fläche (FUN-001
+       getViewportMetrics: visualViewport/innerWidth/clientWidth/…),
+       skaliert <main> proportional auf den sichtbaren Bereich und
+       verhindert Scrollbalken; reagiert auf resize,
+       orientationchange, visualViewport-Änderungen und
+       Inhalts-Resize (ResizeObserver). -->
+  <script type="module" src="modules/shared/viewport-manager.js"></script>
 </body>
 </html>

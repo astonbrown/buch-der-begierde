@@ -115,9 +115,9 @@ export const MODULE_REGISTRY = [
     {
         id: 'FUN-001', name: 'DeviceAnalyzer', category: 'functional',
         file: 'modules/functional/device-analyzer.js',
-        summary: 'Reine Datensammlung: Browser, Display, Leistung, APIs — ohne DOM.',
+        summary: 'Reine Datensammlung: Browser, Display, Leistung, APIs — ohne DOM; getViewportMetrics() liefert rohe Viewport-Werte für SH-005.',
         deps: [],
-        usedBy: ['APP-002'],
+        usedBy: ['APP-002', 'SH-005'],
     },
     // ===== shared =====
     {
@@ -154,6 +154,13 @@ export const MODULE_REGISTRY = [
         summary: 'Hochformat-Drehhinweis auf Mobilgeräten; mehrschichtige Erkennung, "trotzdem fortfahren"-Flag.',
         deps: ['SH-001'],
         usedBy: ['public/analyse.html'],
+    },
+    {
+        id: 'SH-005', name: 'ViewportManager', category: 'shared',
+        file: 'modules/shared/viewport-manager.js',
+        summary: 'Viewport-Fit: misst nutzbare Fläche (visualViewport/innerWidth, FUN-001), skaliert <main> proportional, scrollfrei; resize/orientation/RO-getriggert.',
+        deps: ['FUN-001'],
+        usedBy: ['public/index.html'],
     },
     // ===== visual =====
     {

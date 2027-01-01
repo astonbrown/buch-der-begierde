@@ -46,6 +46,48 @@ export function analyzeDisplay() {
     };
 }
 
+/**
+ * Rohe Viewport-/Bildschirm-Messwerte als Zahlen (nicht als
+ * formatierte Strings wie analyzeDisplay()).
+ *
+ * Grundlage für die Viewport-Anpassung (SH-005 ViewportManager):
+ *   - window.innerWidth/innerHeight      — Layout-Viewport (inkl. Browser-Chrome)
+ *   - documentElement.clientWidth/Height — tatsächlich gerenderte Fläche
+ *   - window.visualViewport.width/height — SICHTBARE Fläche (ohne mobile
+ *                                          Browser-Leisten) + offsetTop/scale
+ *   - window.devicePixelRatio             — inkl. Browser-Zoom-Einfluss
+ *   - screen.width/height, availWidth/availHeight — physikalischer Bildschirm;
+ *     bewusst NICHT für das Fit-Scaling verwendet (Auflösung ≠ nutzbare Fläche)
+ *   - Orientierung via matchMedia
+ *
+ * Rein lesend, keine Seiteneffekte (Vertrag von FUN-001).
+ */
+export function getViewportMetrics() {
+    const de = typeof document !== 'undefined' ? document.documentElement : null;
+    const vv = (typeof window !== 'undefined' && window.visualViewport) || null;
+    const portrait = typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(orientation: portrait)').matches
+        : null;
+
+    return {
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        clientWidth: de ? de.clientWidth : window.innerWidth,
+        clientHeight: de ? de.clientHeight : window.innerHeight,
+        visualViewport: vv
+            ? { width: vv.width, height: vv.height, offsetTop: vv.offsetTop, scale: vv.scale }
+            : null,
+        devicePixelRatio: (typeof window !== 'undefined' && window.devicePixelRatio) || 1,
+        screen: {
+            width: window.screen ? window.screen.width : 0,
+            height: window.screen ? window.screen.height : 0,
+            availWidth: window.screen ? window.screen.availWidth : 0,
+            availHeight: window.screen ? window.screen.availHeight : 0,
+        },
+        orientation: portrait === null ? '—' : (portrait ? 'Hochformat' : 'Querformat'),
+    };
+}
+
 /** CPU-, Speicher- und Verbindungs-Kennzahlen. */
 export function analyzePerformance() {
     const cores = navigator.hardwareConcurrency || '—';
